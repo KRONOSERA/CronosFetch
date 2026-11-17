@@ -15,7 +15,7 @@ android {
     defaultConfig {
         minSdk = 21
     }
-    namespace = "com.junkfood.seal.color"
+    namespace = "app.cronos.fetch.color"
     composeOptions {
         kotlinCompilerExtensionVersion = libs.versions.androidxComposeCompiler.get()
     }

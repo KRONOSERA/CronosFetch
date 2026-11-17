@@ -1,3 +1,12 @@
+## Cronos Fetch development
+
+- Begin an unofficial continuation of Seal by JunkFood02 at the official
+  `v1.13.1` tag. Preserve the GNU General Public License, version 3, and
+  the upstream credits and notices.
+- Adopt the Cronos Fetch name, app ID, namespace, and launcher mark.
+- Bundle the signed yt-dlp `2026.10.26` release and update through signed
+  app releases.
+
 # Changelog
 
 All notable changes (starting from v1.7.3) to stable releases will be documented in this file.

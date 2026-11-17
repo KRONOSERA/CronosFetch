@@ -52,9 +52,9 @@ sealed class Version(
 }
 
 val currentVersion: Version = Version.Stable(
-    versionMajor = 1,
-    versionMinor = 13,
-    versionPatch = 1,
+    versionMajor = 0,
+    versionMinor = 1,
+    versionPatch = 0,
 )
 
 val keystorePropertiesFile: File = rootProject.file("keystore.properties")
@@ -84,10 +84,10 @@ android {
 
 
     defaultConfig {
-        applicationId = "com.junkfood.seal"
+        applicationId = "app.cronos.fetch"
         minSdk = 21
         targetSdk = 34
-        versionCode = 11310
+        versionCode = 10
 
         if (splitApks) {
             splits {
@@ -157,7 +157,7 @@ android {
             }
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
-            resValue("string", "app_name", "Seal Debug")
+            resValue("string", "app_name", "Cronos Fetch Debug")
         }
     }
 
@@ -172,7 +172,7 @@ android {
     applicationVariants.all {
         outputs.all {
             (this as com.android.build.gradle.internal.api.BaseVariantOutputImpl).outputFileName =
-                "Seal-${defaultConfig.versionName}-${name}.apk"
+                "CronosFetch-${defaultConfig.versionName}-${name}.apk"
         }
     }
 
@@ -192,7 +192,7 @@ android {
         generateLocaleConfig = true
     }
 
-    namespace = "com.junkfood.seal"
+    namespace = "app.cronos.fetch"
 }
 
 kotlin {
