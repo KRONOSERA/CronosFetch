@@ -112,3 +112,36 @@ The cold `am start -W` command timed out in software emulation. The app
 subsequently rendered its first-run guide and download screen. The extracted
 engine on the emulator matched the engine bundled in the Maven dependency
 (SHA-256 `30138173b7ffc2c7659e8b58583e9fa991c683f41b3eb182f9e3097e772f1e3b`).
+
+## Permitted download
+
+The source-built APK downloaded a two-second excerpt from the Blender
+Foundation's [Big Buck Bunny trailer](https://media.w3.org/2010/05/bunny/trailer.mp4),
+licensed [CC BY 3.0](https://peach.blender.org/about/). The emulator ran it
+through the normal share, configure, and download screens.
+
+```sh
+ffmpeg -hide_banner -loglevel error -y -i bigbuckbunny-trailer.mp4 -ss 1 -t 2 -vf scale=160:90 -c:v libx264 -preset fast -crf 28 -c:a aac -b:a 32k bigbuckbunny-smoke.mp4
+python3 -m http.server --bind 127.0.0.1 --directory baseline-fixture 8765
+adb -s emulator-5556 reverse tcp:8765 tcp:8765
+adb -s emulator-5556 shell pm grant com.junkfood.seal.debug android.permission.WRITE_EXTERNAL_STORAGE
+adb -s emulator-5556 shell pm grant com.junkfood.seal.debug android.permission.READ_EXTERNAL_STORAGE
+adb -s emulator-5556 shell am force-stop com.junkfood.seal.debug
+adb -s emulator-5556 shell am start -a android.intent.action.MAIN -n com.junkfood.seal.debug/com.junkfood.seal.MainActivity
+adb -s emulator-5556 shell am start -a android.intent.action.VIEW -d http://127.0.0.1:8765/bigbuckbunny-smoke.mp4 -n com.junkfood.seal.debug/com.junkfood.seal.MainActivity
+adb -s emulator-5556 pull '/sdcard/Download/Seal/bigbuckbunny-smoke [bigbuckbunny-smoke].mp4' baseline-completed.mp4
+ffprobe -v error -show_entries stream=codec_name,codec_type:format=duration,size -of compact baseline-completed.mp4
+ffmpeg -v error -i baseline-fixture/bigbuckbunny-smoke.mp4 -map 0 -c copy -f streamhash -hash sha256 -
+ffmpeg -v error -i baseline-completed.mp4 -map 0 -c copy -f streamhash -hash sha256 -
+```
+
+With the fixture server running, I selected **Video**, **Auto**, **Download**,
+and **Allow once**. The completed MP4 contained H.264 and AAC, ran for
+2 seconds, and had identical audio and video stream hashes to the fixture.
+Seal added container metadata. A previous attempt on the same emulator
+failed for lacking the legacy storage grant. A full-length trailer transfer
+also left a partial file on the software emulator.
+
+The test server used a loopback URL and an authorized source copy. These
+results cover the Android app's direct-file flow. The build host's direct
+HTTPS attempt through the workspace network returned HTTP 403.
