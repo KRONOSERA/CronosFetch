@@ -30,6 +30,10 @@ shared storage stays at its current path. Keep Seal installed if you still
 need its private data. Export history from Seal before trying any manual
 transfer. Cross-app history import and playback still need verification.
 
+## Security reports
+
+Follow the [private reporting instructions](SECURITY.md).
+
 ## Credits and license
 
 Seal was created by [JunkFood02](https://github.com/JunkFood02/Seal).
