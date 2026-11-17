@@ -48,4 +48,17 @@ class EngineInstallTest {
         assertEquals(hash(replacement), VerifiedEngineFile.sha256(engine))
         assertEquals(listOf("yt-dlp"), requireNotNull(engine.parentFile).list()?.sorted())
     }
+    @Test fun incompatibleRuntimeKeepsThePreviousEngine() {
+        val engine = temporary.newFile("yt-dlp").apply { writeText("previous working engine") }
+        val previous = engine.readBytes()
+        try {
+            VerifiedEngineFile.install(engine, hash(replacement), validate = { throw IOException("Rejected runtime") }) {
+                ByteArrayInputStream(replacement)
+            }
+            fail("An incompatible engine was installed")
+        } catch (_: IOException) { }
+        assertArrayEquals(previous, engine.readBytes())
+        assertEquals(listOf("yt-dlp"), requireNotNull(engine.parentFile).list()?.sorted())
+    }
+
 }

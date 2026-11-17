@@ -22,6 +22,7 @@ object BundledEngine {
     @Synchronized
     fun initialize(context: Context) {
         if (engineVersion.value != null) return
+        YoutubeDL.init(context)
         val directory = File(
             context.noBackupFilesDir,
             "${YoutubeDL.baseName}/${YoutubeDL.ytdlpDirName}",
@@ -30,6 +31,8 @@ object BundledEngine {
         val usingBundledRelease = try {
             if (!engine.isFile || VerifiedEngineFile.sha256(engine) != EXPECTED_HASH) {
                 installVerifiedResource(context, directory, engine)
+            } else {
+                EngineProbe.verify(context, engine)
             }
             true
         } catch (failure: IOException) {
@@ -38,7 +41,6 @@ object BundledEngine {
             false
         }
 
-        YoutubeDL.init(context)
         engineVersion.value = if (usingBundledRelease) {
             RELEASE
         } else {
@@ -51,7 +53,7 @@ object BundledEngine {
 
     private fun installVerifiedResource(context: Context, directory: File, engine: File) {
         check(engine.parentFile == directory)
-        VerifiedEngineFile.install(engine, EXPECTED_HASH) {
+        VerifiedEngineFile.install(engine, EXPECTED_HASH, validate = { EngineProbe.verify(context, it) }) {
             context.resources.openRawResource(R.raw.ytdlp)
         }
     }

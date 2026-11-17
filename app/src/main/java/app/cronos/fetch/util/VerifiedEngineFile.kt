@@ -7,7 +7,7 @@ import java.io.InputStream
 import java.security.MessageDigest
 
 internal object VerifiedEngineFile {
-    fun install(target: File, expectedHash: String, openResource: () -> InputStream) {
+    fun install(target: File, expectedHash: String, validate: (File) -> Unit = {}, openResource: () -> InputStream) {
         val directory = target.parentFile ?: throw IOException("No engine directory")
         if (!directory.mkdirs() && !directory.isDirectory) throw IOException("Cannot create engine directory")
         val staged = File.createTempFile("yt-dlp-", ".tmp", directory)
@@ -19,6 +19,7 @@ internal object VerifiedEngineFile {
                 }
             }
             if (sha256(staged) != expectedHash) throw IOException("Engine checksum mismatch")
+            validate(staged)
             if (!staged.renameTo(target)) throw IOException("Cannot replace engine")
         } finally {
             staged.delete()
