@@ -119,7 +119,7 @@ object DownloadUtil {
                 }
             }
         }
-        execute(request, playlistURL).out.run {
+        execute(request, ProcessKeys.from(playlistURL)).out.run {
             val playlistInfo = jsonFormat.decodeFromString<PlaylistResult>(this)
             if (playlistInfo.type != "playlist") {
                 jsonFormat.decodeFromString<VideoInfo>(this)

@@ -7,6 +7,7 @@ import android.content.Intent
 import android.util.Log
 import app.cronos.fetch.App.Companion.context
 import app.cronos.fetch.util.NotificationUtil
+import app.cronos.fetch.util.ProcessKeys
 import app.cronos.fetch.util.ToastUtil
 import com.yausername.youtubedl_android.YoutubeDL
 
@@ -45,7 +46,7 @@ class NotificationActionReceiver : BroadcastReceiver() {
     }
 
     private fun cancelTask(taskId: String?, notificationId: Int) {
-        if (taskId.isNullOrEmpty()) return
+        if (taskId == null || !ProcessKeys.accepts(taskId)) return
         NotificationUtil.cancelNotification(notificationId)
         val result = YoutubeDL.getInstance().destroyProcessById(taskId)
         NotificationUtil.cancelNotification(notificationId)

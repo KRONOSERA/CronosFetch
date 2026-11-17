@@ -15,6 +15,7 @@ import app.cronos.fetch.App.Companion.stopService
 import app.cronos.fetch.database.objects.CommandTemplate
 import app.cronos.fetch.util.COMMAND_DIRECTORY
 import app.cronos.fetch.util.DownloadUtil
+import app.cronos.fetch.util.ProcessKeys
 import app.cronos.fetch.util.Entries
 import app.cronos.fetch.util.FileUtil
 import app.cronos.fetch.util.Format
@@ -196,7 +197,7 @@ object Downloader {
     }
 
 
-    fun makeKey(url: String, templateName: String): String = "${templateName}_$url"
+    fun makeKey(url: String, templateName: String): String = ProcessKeys.from("${templateName}_$url")
 
     fun onTaskStarted(template: CommandTemplate, url: String) =
         CustomCommandTask(
@@ -282,7 +283,7 @@ object Downloader {
             title = title,
             uploader = uploader ?: channel ?: uploaderId.toString(),
             duration = duration?.roundToInt() ?: 0,
-            taskId = id + preferencesHash,
+            taskId = ProcessKeys.from(id + preferencesHash),
             thumbnailUrl = thumbnail.toHttpsUrl(),
             fileSizeApprox = fileSize ?: fileSizeApprox ?: .0,
             playlistIndex = playlistIndex
@@ -337,7 +338,7 @@ object Downloader {
                     )
                 }
                 .onSuccess { videoInfo ->
-                    val taskId = videoInfo.id + downloadPreferences.hashCode()
+                    val taskId = ProcessKeys.from(videoInfo.id + downloadPreferences.hashCode())
                     val notificationId = taskId.toNotificationId()
                     ToastUtil.makeToastSuspend(
                         context.getString(R.string.download_start_msg)
@@ -496,7 +497,7 @@ object Downloader {
         val isDownloadingPlaylist = downloaderState.value is State.DownloadingPlaylist
         if (!isDownloadingPlaylist)
             updateState(State.DownloadingVideo)
-        val taskId = videoInfo.id + preferences.hashCode()
+        val taskId = ProcessKeys.from(videoInfo.id + preferences.hashCode())
         val notificationId = taskId.toNotificationId()
         Log.d(TAG, "downloadVideo: id=${videoInfo.id} " + videoInfo.title)
         Log.d(TAG, "notificationId: $notificationId")
@@ -513,7 +514,7 @@ object Downloader {
             playlistUrl = playlistUrl,
             playlistItem = playlistIndex,
             downloadPreferences = preferences,
-            taskId = videoInfo.id + preferences.hashCode()
+            taskId = ProcessKeys.from(videoInfo.id + preferences.hashCode())
         ) { progress, _, line ->
             Log.d(TAG, line)
             mutableTaskState.update {
