@@ -4,12 +4,8 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-java {
-    sourceCompatibility = JavaVersion.VERSION_1_8
-    targetCompatibility = JavaVersion.VERSION_1_8
-}
 kotlin {
-    jvmToolchain(8)
+    jvmToolchain(17)
 }
 android {
     compileSdk = 36
@@ -18,8 +14,8 @@ android {
     }
     namespace = "app.cronos.fetch.color"
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_1_8
-        sourceCompatibility = JavaVersion.VERSION_1_8
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures {
         compose = true
