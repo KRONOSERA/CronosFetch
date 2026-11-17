@@ -1,4 +1,5 @@
 plugins {
+    id("org.jetbrains.kotlin.plugin.compose")
     id("com.android.library")
     id("org.jetbrains.kotlin.android")
 }
@@ -16,9 +17,6 @@ android {
         minSdk = 21
     }
     namespace = "app.cronos.fetch.color"
-    composeOptions {
-        kotlinCompilerExtensionVersion = libs.versions.androidxComposeCompiler.get()
-    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_1_8
         sourceCompatibility = JavaVersion.VERSION_1_8

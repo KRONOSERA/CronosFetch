@@ -5,10 +5,9 @@ import java.io.FileInputStream
 import java.util.Properties
 
 plugins {
+    id("org.jetbrains.kotlin.plugin.compose")
     id("com.android.application")
-    id("kotlin-android")
     id("com.google.devtools.ksp")
-    kotlin("kapt")
     id("org.jetbrains.kotlin.android")
     kotlin("plugin.serialization")
 }
@@ -176,12 +175,6 @@ android {
         }
     }
 
-    kotlinOptions {
-        freeCompilerArgs = freeCompilerArgs + "-opt-in=kotlin.RequiresOptIn"
-    }
-    composeOptions {
-        kotlinCompilerExtensionVersion = libs.versions.androidxComposeCompiler.get()
-    }
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
@@ -197,6 +190,9 @@ android {
 
 kotlin {
     jvmToolchain(11)
+    compilerOptions {
+        freeCompilerArgs.add("-opt-in=kotlin.RequiresOptIn")
+    }
 }
 
 dependencies {
@@ -223,9 +219,8 @@ dependencies {
 
     //DI (Dependency Injection - Hilt)
     implementation(libs.androidx.hilt.navigation.compose)
-    kapt(libs.hilt.ext.compiler)
     implementation(libs.hilt.android)
-    kapt(libs.hilt.compiler)
+    ksp(libs.hilt.compiler)
 
     //Database powered by Room
     implementation(libs.room.runtime)
