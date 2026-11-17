@@ -6,9 +6,7 @@ import app.cronos.fetch.R
 import com.yausername.youtubedl_android.YoutubeDL
 import com.yausername.youtubedl_android.YoutubeDLRequest
 import java.io.File
-import java.io.FileOutputStream
 import java.io.IOException
-import java.security.MessageDigest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
@@ -30,7 +28,7 @@ object BundledEngine {
         )
         val engine = directory.resolve(YoutubeDL.ytdlpBin)
         val usingBundledRelease = try {
-            if (!engine.isFile || engine.sha256() != EXPECTED_HASH) {
+            if (!engine.isFile || VerifiedEngineFile.sha256(engine) != EXPECTED_HASH) {
                 installVerifiedResource(context, directory, engine)
             }
             true
@@ -52,37 +50,9 @@ object BundledEngine {
     }
 
     private fun installVerifiedResource(context: Context, directory: File, engine: File) {
-        if (!directory.mkdirs() && !directory.isDirectory) {
-            throw IOException("Cannot create the engine directory")
+        check(engine.parentFile == directory)
+        VerifiedEngineFile.install(engine, EXPECTED_HASH) {
+            context.resources.openRawResource(R.raw.ytdlp)
         }
-        val staged = File.createTempFile("yt-dlp-", ".tmp", directory)
-        try {
-            context.resources.openRawResource(R.raw.ytdlp).use { input ->
-                FileOutputStream(staged).use { output ->
-                    input.copyTo(output)
-                    output.fd.sync()
-                }
-            }
-            if (staged.sha256() != EXPECTED_HASH) {
-                throw IOException("The bundled engine checksum did not match")
-            }
-            // The temporary file and the live engine are on the same filesystem.
-            if (!staged.renameTo(engine)) throw IOException("Cannot replace the engine")
-        } finally {
-            staged.delete()
-        }
-    }
-
-    private fun File.sha256(): String {
-        val digest = MessageDigest.getInstance("SHA-256")
-        inputStream().use { input ->
-            val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-            var count = input.read(buffer)
-            while (count != -1) {
-                digest.update(buffer, 0, count)
-                count = input.read(buffer)
-            }
-        }
-        return digest.digest().joinToString("") { "%02x".format(it) }
     }
 }

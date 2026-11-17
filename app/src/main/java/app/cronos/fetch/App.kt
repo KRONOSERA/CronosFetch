@@ -18,6 +18,7 @@ import com.google.android.material.color.DynamicColors
 import app.cronos.fetch.ui.page.settings.directory.Directory
 import app.cronos.fetch.util.AUDIO_DIRECTORY
 import app.cronos.fetch.util.BundledEngine
+import app.cronos.fetch.util.EngineReady
 import app.cronos.fetch.util.COMMAND_DIRECTORY
 import app.cronos.fetch.util.DownloadUtil
 import app.cronos.fetch.util.FileUtil
@@ -65,10 +66,12 @@ class App : Application() {
                 BundledEngine.initialize(this@App)
                 FFmpeg.init(this@App)
                 Aria2c.init(this@App)
+                EngineReady.complete()
                 DownloadUtil.getCookiesContentFromDatabase().getOrNull()?.let {
                     FileUtil.writeContentToFile(it, getCookiesFile())
                 }
             } catch (th: Throwable) {
+                EngineReady.complete(th)
                 withContext(Dispatchers.Main) {
                     startCrashReportActivity(th)
                 }

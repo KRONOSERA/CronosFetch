@@ -91,6 +91,7 @@ object DownloadUtil {
     fun getPlaylistOrVideoInfo(
         playlistURL: String, downloadPreferences: DownloadPreferences = DownloadPreferences()
     ): Result<YoutubeDLInfo> = YoutubeDL.runCatching {
+        EngineReady.await()
         ToastUtil.makeToastSuspend(context.getString(R.string.fetching_playlist_info))
         val request = YoutubeDLRequest(playlistURL)
         with(request) {
@@ -130,6 +131,7 @@ object DownloadUtil {
 
     @CheckResult
     private fun getVideoInfo(request: YoutubeDLRequest): Result<VideoInfo> = request.runCatching {
+        EngineReady.await()
         val response: YoutubeDLResponse = YoutubeDL.getInstance().execute(request, null, null)
         jsonFormat.decodeFromString(response.out)
     }
@@ -644,6 +646,7 @@ object DownloadUtil {
 
                 for (s in request.buildCommand()) Log.d(TAG, s)
             }.runCatching {
+                EngineReady.await()
                 YoutubeDL.getInstance().execute(
                     request = this, processId = taskId, callback = progressCallback
                 )
