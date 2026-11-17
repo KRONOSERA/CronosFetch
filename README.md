@@ -7,8 +7,9 @@ the original Seal app.
 
 This branch is under development. See the [build notes](docs/BUILD.md)
 and [engine notes](docs/ENGINE.md) for the tested baseline and current pin.
-The upstream Android baseline targets API 34 and the downloader library
-declares minimum API 24. Android 9 x86_64 was used for the baseline launch.
+The fork targets Android 16 (API 36) and requires Android 7.0 (API 24) or
+newer, matching the downloader engine. Android 5 and 6 support was dropped.
+Android 9 x86_64 was used for the upstream baseline launch.
 
 ## Build
 

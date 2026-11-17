@@ -12,9 +12,9 @@ kotlin {
     jvmToolchain(8)
 }
 android {
-    compileSdk = 34
+    compileSdk = 36
     defaultConfig {
-        minSdk = 21
+        minSdk = 24
     }
     namespace = "app.cronos.fetch.color"
     compileOptions {

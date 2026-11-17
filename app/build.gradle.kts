@@ -78,14 +78,14 @@ android {
         }
     }
 
-    compileSdk = 34
+    compileSdk = 36
 
 
 
     defaultConfig {
         applicationId = "app.cronos.fetch"
-        minSdk = 21
-        targetSdk = 34
+        minSdk = 24
+        targetSdk = 36
         versionCode = 10
 
         if (splitApks) {
