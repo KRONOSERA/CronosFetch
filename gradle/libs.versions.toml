@@ -32,7 +32,7 @@ kotlinxDatetime = "0.4.0"
 kotlinxSerializationJson = "1.6.2"
 okhttp = "5.0.0-alpha.10"
 
-room = "2.7.2"
+room = "2.8.5"
 ksp = "2.2.21-2.0.5"
 
 youtubedlAndroid = "0.18.1"
