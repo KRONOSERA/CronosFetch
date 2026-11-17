@@ -23,7 +23,7 @@ androidxTestExt = "1.1.4"
 
 
 coil = "2.5.0"
-hilt = "2.45"
+hilt = "2.52"
 hiltExt = "1.0.0"
 
 junit4 = "4.13.2"
