@@ -2,20 +2,14 @@ package com.junkfood.seal.ui.page.settings.general
 
 import android.Manifest
 import android.os.Build
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material.icons.outlined.DoneAll
@@ -31,38 +25,26 @@ import androidx.compose.material.icons.outlined.PlaylistAddCheck
 import androidx.compose.material.icons.outlined.Print
 import androidx.compose.material.icons.outlined.PrintDisabled
 import androidx.compose.material.icons.outlined.RemoveDone
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.SyncAlt
 import androidx.compose.material.icons.outlined.Update
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.contentColorFor
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -74,10 +56,9 @@ import androidx.compose.ui.unit.dp
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.PermissionStatus
 import com.google.accompanist.permissions.rememberPermissionState
-import com.junkfood.seal.App
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.junkfood.seal.R
 import com.junkfood.seal.ui.common.booleanState
-import com.junkfood.seal.ui.common.intState
 import com.junkfood.seal.ui.component.BackButton
 import com.junkfood.seal.ui.component.ConfirmButton
 import com.junkfood.seal.ui.component.DismissButton
@@ -88,6 +69,7 @@ import com.junkfood.seal.ui.component.PreferenceSwitch
 import com.junkfood.seal.ui.component.PreferenceSwitchWithDivider
 import com.junkfood.seal.ui.component.SealDialog
 import com.junkfood.seal.ui.page.download.NotificationPermissionDialog
+import com.junkfood.seal.util.BundledEngine
 import com.junkfood.seal.util.CONFIGURE
 import com.junkfood.seal.util.CUSTOM_COMMAND
 import com.junkfood.seal.util.DEBUG
@@ -98,26 +80,13 @@ import com.junkfood.seal.util.NOTIFICATION
 import com.junkfood.seal.util.NotificationUtil
 import com.junkfood.seal.util.PLAYLIST
 import com.junkfood.seal.util.PRIVATE_MODE
-import com.junkfood.seal.util.PreferenceStrings.getUpdateIntervalText
 import com.junkfood.seal.util.PreferenceUtil
-import com.junkfood.seal.util.PreferenceUtil.getLong
 import com.junkfood.seal.util.PreferenceUtil.getString
 import com.junkfood.seal.util.PreferenceUtil.updateBoolean
-import com.junkfood.seal.util.PreferenceUtil.updateInt
-import com.junkfood.seal.util.PreferenceUtil.updateLong
 import com.junkfood.seal.util.SPONSORBLOCK
 import com.junkfood.seal.util.SUBTITLE
 import com.junkfood.seal.util.THUMBNAIL
 import com.junkfood.seal.util.ToastUtil
-import com.junkfood.seal.util.UpdateIntervalList
-import com.junkfood.seal.util.UpdateUtil
-import com.junkfood.seal.util.YT_DLP_AUTO_UPDATE
-import com.junkfood.seal.util.YT_DLP_NIGHTLY
-import com.junkfood.seal.util.YT_DLP_STABLE
-import com.junkfood.seal.util.YT_DLP_UPDATE_CHANNEL
-import com.junkfood.seal.util.YT_DLP_UPDATE_INTERVAL
-import com.junkfood.seal.util.YT_DLP_VERSION
-import com.yausername.youtubedl_android.YoutubeDL
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -135,8 +104,8 @@ fun GeneralDownloadPreferences(
     val hapticFeedback = LocalHapticFeedback.current
 
     var showSponsorBlockDialog by remember { mutableStateOf(false) }
-    var showYtdlpDialog by remember { mutableStateOf(false) }
-    var isUpdating by remember { mutableStateOf(false) }
+    var showEngineUpdateInfo by remember { mutableStateOf(false) }
+    val engineVersion by BundledEngine.version.collectAsStateWithLifecycle()
 
     val downloadSubtitle by SUBTITLE.booleanState
 
@@ -207,51 +176,18 @@ fun GeneralDownloadPreferences(
                         PreferenceInfo(text = stringResource(id = R.string.custom_command_enabled_hint))
                     }
                 item {
-                    var ytdlpVersion by remember {
-                        mutableStateOf(
-                            YoutubeDL.getInstance().version(context.applicationContext)
-                                ?: context.getString(R.string.ytdlp_update)
-                        )
-                    }
                     PreferenceItem(
-                        title = stringResource(id = R.string.ytdlp_update_action),
-                        description = ytdlpVersion,
+                        title = stringResource(R.string.engine_update_title),
+                        description = engineVersion ?: stringResource(R.string.engine_starting),
                         leadingIcon = {
-                            if (isUpdating) UpdateProgressIndicator() else {
-                                Icon(
-                                    imageVector = Icons.Outlined.Update,
-                                    contentDescription = null,
-                                    modifier = Modifier
-                                        .padding(start = 8.dp, end = 16.dp)
-                                        .size(24.dp),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }, onClick = {
-                            scope.launch {
-                                runCatching {
-                                    isUpdating = true
-                                    UpdateUtil.updateYtDlp()
-                                    ytdlpVersion = YT_DLP_VERSION.getString()
-                                }.onFailure { th ->
-                                    th.printStackTrace()
-                                    ToastUtil.makeToastSuspend(App.context.getString(R.string.yt_dlp_update_fail))
-                                }.onSuccess {
-                                    ToastUtil.makeToastSuspend(context.getString(R.string.yt_dlp_up_to_date) + " (${YT_DLP_VERSION.getString()})")
-                                }
-                                isUpdating = false
-                            }
-                        }, onClickLabel = stringResource(id = R.string.update),
-                        trailingIcon = {
-                            IconButton(onClick = { showYtdlpDialog = true }) {
-                                Icon(
-                                    imageVector = Icons.Outlined.Settings,
-                                    contentDescription = stringResource(
-                                        id = R.string.open_settings
-                                    )
-                                )
-                            }
-                        }
+                            Icon(
+                                imageVector = Icons.Outlined.Update,
+                                contentDescription = null,
+                                modifier = Modifier.padding(start = 8.dp, end = 16.dp).size(24.dp),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        },
+                        onClick = { showEngineUpdateInfo = true },
                     )
                 }
                 item {
@@ -430,116 +366,12 @@ fun GeneralDownloadPreferences(
             showSponsorBlockDialog = false
         }
     }
-    if (showYtdlpDialog) {
-        var ytdlpUpdateChannel by YT_DLP_UPDATE_CHANNEL.intState
-        var ytdlpAutoUpdate by YT_DLP_AUTO_UPDATE.booleanState
-        var updateInterval by remember { mutableLongStateOf(YT_DLP_UPDATE_INTERVAL.getLong()) }
-
+    if (showEngineUpdateInfo) {
         SealDialog(
-            onDismissRequest = { showYtdlpDialog = false },
-            confirmButton = {
-                ConfirmButton {
-                    YT_DLP_AUTO_UPDATE.updateBoolean(ytdlpAutoUpdate)
-                    YT_DLP_UPDATE_CHANNEL.updateInt(ytdlpUpdateChannel)
-                    YT_DLP_UPDATE_INTERVAL.updateLong(updateInterval)
-                    showYtdlpDialog = false
-                }
-            },
-            dismissButton = {
-                DismissButton {
-                    showYtdlpDialog = false
-                }
-            },
-            title = { Text(text = stringResource(id = R.string.update)) },
-            icon = { Icon(Icons.Outlined.SyncAlt, null) },
-            text = {
-                LazyColumn() {
-                    item {
-                        Text(
-                            text = stringResource(id = R.string.update_channel),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 24.dp)
-                                .padding(top = 16.dp, bottom = 8.dp),
-                            color = MaterialTheme.colorScheme.primary,
-                            style = MaterialTheme.typography.labelLarge
-                        )
-                    }
-                    item {
-                        DialogSingleChoiceItem(
-                            text = "yt-dlp",
-                            selected = ytdlpUpdateChannel == YT_DLP_STABLE,
-                            label = "Stable"
-                        ) {
-                            ytdlpUpdateChannel = YT_DLP_STABLE
-                        }
-                    }
-                    item {
-                        DialogSingleChoiceItem(
-                            text = "yt-dlp-nightly-builds",
-                            selected = ytdlpUpdateChannel == YT_DLP_NIGHTLY,
-                            label = "Nightly",
-                            labelContainerColor = MaterialTheme.colorScheme.tertiary
-                        ) {
-                            ytdlpUpdateChannel = YT_DLP_NIGHTLY
-                        }
-                    }
-                    item {
-                        Text(
-                            text = stringResource(id = R.string.additional_settings),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 24.dp)
-                                .padding(top = 16.dp, bottom = 16.dp),
-                            color = MaterialTheme.colorScheme.primary,
-                            style = MaterialTheme.typography.labelLarge
-                        )
-                    }
-                    item {
-                        var expanded by remember { mutableStateOf(false) }
-
-                        ExposedDropdownMenuBox(
-                            modifier = Modifier.padding(horizontal = 20.dp),
-                            expanded = expanded,
-                            onExpandedChange = { expanded = it }) {
-                            OutlinedTextField(
-                                value = if (!ytdlpAutoUpdate) stringResource(id = R.string.disabled)
-                                else getUpdateIntervalText(updateInterval),
-                                onValueChange = {},
-                                label = { Text(text = stringResource(id = R.string.auto_update)) },
-                                readOnly = true,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .menuAnchor(),
-                                colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
-                                trailingIcon = {
-                                    ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
-                                },
-                            )
-                            ExposedDropdownMenu(
-                                modifier = Modifier.verticalScroll(rememberScrollState()),
-                                expanded = expanded,
-                                onDismissRequest = { expanded = false }) {
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(id = R.string.disabled)) },
-                                    onClick = {
-                                        ytdlpAutoUpdate = false
-                                        expanded = false
-                                    })
-                                for ((interval, stringId) in UpdateIntervalList) {
-                                    DropdownMenuItem(
-                                        text = { Text(text = stringResource(id = stringId)) },
-                                        onClick = {
-                                            ytdlpAutoUpdate = true
-                                            updateInterval = interval
-                                            expanded = false
-                                        })
-                                }
-                            }
-                        }
-                    }
-                }
-            },
+            onDismissRequest = { showEngineUpdateInfo = false },
+            confirmButton = { ConfirmButton { showEngineUpdateInfo = false } },
+            title = { Text(stringResource(R.string.engine_update_title)) },
+            text = { Text(stringResource(R.string.engine_update_description)) },
         )
     }
     if (showClearArchiveDialog) {
@@ -566,48 +398,6 @@ fun GeneralDownloadPreferences(
         })
     }
 
-}
-
-@Composable
-private fun DialogSingleChoiceItem(
-    modifier: Modifier = Modifier,
-    text: String,
-    selected: Boolean,
-    label: String,
-    labelContainerColor: Color = MaterialTheme.colorScheme.primary,
-    onClick: () -> Unit,
-) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .selectable(
-                selected = selected,
-                enabled = true,
-                onClick = onClick,
-            )
-            .padding(horizontal = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Start
-    ) {
-        RadioButton(
-            modifier = Modifier.clearAndSetSemantics { }, selected = selected, onClick = onClick
-        )
-
-        Text(text = text, style = MaterialTheme.typography.bodyLarge)
-        Spacer(modifier = Modifier.weight(1f))
-        Surface(
-            modifier.padding(end = 12.dp),
-            shape = CircleShape,
-            color = labelContainerColor
-        ) {
-            Text(
-                modifier = Modifier.padding(4.dp),
-                text = label,
-                color = MaterialTheme.colorScheme.contentColorFor(labelContainerColor),
-                style = MaterialTheme.typography.labelSmall
-            )
-        }
-    }
 }
 
 @Composable
@@ -639,17 +429,6 @@ fun DialogCheckBoxItem(
         )
     }
 }
-
-@Composable
-private fun UpdateProgressIndicator() {
-    CircularProgressIndicator(
-        modifier = Modifier
-            .padding(start = 8.dp, end = 16.dp)
-            .size(24.dp)
-            .padding(2.dp)
-    )
-}
-
 
 @Composable
 fun DownloadArchiveDialog(

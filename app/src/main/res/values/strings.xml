@@ -1,4 +1,7 @@
 <resources>
+    <string name="engine_update_title">Update yt-dlp</string>
+    <string name="engine_starting">Starting the bundled downloader…</string>
+    <string name="engine_update_description">Install a newer signed release of this app to update yt-dlp. Each release includes a verified copy of the engine.</string>
     <string name="app_name" translatable="false">Seal</string>
     <string name="video_directory">Video folder</string>
     <string name="extract_audio">Save as audio</string>

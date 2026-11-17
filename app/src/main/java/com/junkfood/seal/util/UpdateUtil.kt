@@ -11,8 +11,6 @@ import com.junkfood.seal.App.Companion.context
 import com.junkfood.seal.R
 import com.junkfood.seal.util.FileUtil.getFileProvider
 import com.junkfood.seal.util.PreferenceUtil.getInt
-import com.junkfood.seal.util.PreferenceUtil.updateLong
-import com.yausername.youtubedl_android.YoutubeDL
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -48,32 +46,7 @@ object UpdateUtil {
         Request.Builder().url("https://api.github.com/repos/${OWNER}/${REPO}/releases")
             .build()
 
-    private const val ytdlpNightlyBuildRelease =
-        "https://api.github.com/repos/yt-dlp/yt-dlp-nightly-builds/releases/latest"
-
     private val jsonFormat = Json { ignoreUnknownKeys = true }
-
-    suspend fun updateYtDlp(): YoutubeDL.UpdateStatus? =
-        withContext(Dispatchers.IO) {
-            val channel = when (YT_DLP_UPDATE_CHANNEL.getInt()) {
-                YT_DLP_NIGHTLY -> YoutubeDL.UpdateChannel.NIGHTLY
-                else -> YoutubeDL.UpdateChannel.STABLE
-            }
-
-            YoutubeDL.getInstance().updateYoutubeDL(
-                appContext = context,
-                updateChannel = channel
-            ).also {
-                if (it == YoutubeDL.UpdateStatus.DONE) {
-                    YoutubeDL.getInstance().version(context)?.let {
-                        PreferenceUtil.encodeString(YT_DLP_VERSION, it)
-                    }
-                }
-                val now = System.currentTimeMillis()
-                YT_DLP_UPDATE_TIME.updateLong(now)
-            }
-        }
-
 
     private suspend fun getLatestRelease(): LatestRelease =
         client.newCall(requestForReleases).execute().run {
