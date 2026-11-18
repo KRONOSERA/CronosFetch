@@ -71,6 +71,7 @@ object DownloadUtil {
     fun getPlaylistOrVideoInfo(
         playlistURL: String, downloadPreferences: DownloadPreferences = DownloadPreferences()
     ): Result<YoutubeDLInfo> = YoutubeDL.runCatching {
+        val ticket = CancellationEpoch.snapshot()
         EngineReady.await()
         ToastUtil.makeToastSuspend(context.getString(R.string.fetching_playlist_info))
         val request = requestFor(playlistURL)
@@ -94,7 +95,7 @@ object DownloadUtil {
                 }
             }
         }
-        execute(request, ProcessKeys.from(playlistURL)).out.run {
+        NativeExecution.execute(request, ProcessKeys.from(playlistURL), ticket = ticket).out.run {
             val playlistInfo = jsonFormat.decodeFromString<PlaylistResult>(this)
             if (playlistInfo.type != "playlist") {
                 jsonFormat.decodeFromString<VideoInfo>(this)
@@ -104,9 +105,9 @@ object DownloadUtil {
 
 
     @CheckResult
-    private fun getVideoInfo(request: YoutubeDLRequest): Result<VideoInfo> = request.runCatching {
+    private fun getVideoInfo(request: YoutubeDLRequest, ticket: Long): Result<VideoInfo> = request.runCatching {
         EngineReady.await()
-        val response: YoutubeDLResponse = YoutubeDL.getInstance().execute(request, null, null)
+        val response: YoutubeDLResponse = NativeExecution.execute(request, ticket = ticket)
         jsonFormat.decodeFromString(response.out)
     }
 
@@ -116,6 +117,7 @@ object DownloadUtil {
         url: String, playlistItem: Int = 0,
         preferences: DownloadPreferences = DownloadPreferences()
     ): Result<VideoInfo> {
+        val ticket = CancellationEpoch.snapshot()
         with(preferences) {
             val request = runCatching { requestFor(url) }
                 .getOrElse { return Result.failure(it) }.apply {
@@ -149,7 +151,7 @@ object DownloadUtil {
                 addOption("--no-playlist")
                 addOption("--socket-timeout", "5")
             }
-            return getVideoInfo(request)
+            return getVideoInfo(request, ticket)
         }
     }
 
@@ -427,6 +429,7 @@ object DownloadUtil {
     ): Result<List<String>> {
         if (videoInfo == null) return Result.failure(Throwable(context.getString(R.string.fetch_info_error_msg)))
 
+        val ticket = CancellationEpoch.snapshot()
         try {
             with(downloadPreferences) {
             val url = playlistUrl.ifEmpty {
@@ -523,11 +526,13 @@ object DownloadUtil {
 
             }.runCatching {
                 EngineReady.await()
-                YoutubeDL.getInstance().execute(
-                    request = this, processId = taskId, callback = progressCallback
+                NativeExecution.execute(
+                    request = this, processId = taskId, ticket = ticket, callback = progressCallback
                 )
             }.onFailure { return Result.failure(it) }
+            CancellationEpoch.check(ticket)
             return onFinishDownloading(
+                ticket = ticket,
                 preferences = this,
                 videoInfo = videoInfo,
                 downloadPath = pathBuilder.toString(),
@@ -539,10 +544,12 @@ object DownloadUtil {
     }
 
     private fun onFinishDownloading(
+        ticket: Long,
         preferences: DownloadPreferences,
         videoInfo: VideoInfo,
         downloadPath: String,
     ): Result<List<String>> = ScopedDownloads.publish(
+        ticket = ticket,
         context = context,
         directory = java.io.File(downloadPath),
         audio = preferences.extractAudio || videoInfo.vcodec == "none",

@@ -25,7 +25,7 @@ internal object ScopedDownloads {
             if (!mkdirs() && !isDirectory) throw IOException("Cannot create download staging")
         }
 
-    fun publish(context: Context, directory: File, audio: Boolean): Result<List<String>> = runCatching {
+    fun publish(context: Context, directory: File, audio: Boolean, ticket: Long = CancellationEpoch.snapshot()): Result<List<String>> = runCatching {
         val root = directory.canonicalFile
         val prefix = root.path + File.separator
         val files = root.walkTopDown()
@@ -44,6 +44,7 @@ internal object ScopedDownloads {
         val exports = mutableListOf<Export>()
         try {
             files.forEach { source ->
+                CancellationEpoch.check(ticket)
                 val name = DownloadPolicy.filename(source.name)
                 val mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(source.extension.lowercase(Locale.ROOT)) ?: "application/octet-stream"
                 val output = if (tree != null) createDocument(tree, name, mime) else {
@@ -53,7 +54,7 @@ internal object ScopedDownloads {
                 exports.add(output)
                 val destination = context.contentResolver.openOutputStream(output.uri) ?: throw IOException("The output file cannot be opened")
                 destination.use { stream ->
-                    if (source.inputStream().use { it.copyTo(stream) } != source.length()) throw IOException("The output copy was incomplete")
+                    if (source.inputStream().use { copyChecked(it, stream, ticket) } != source.length()) throw IOException("The output copy was incomplete")
                     stream.flush()
                 }
                 val storedHash = context.contentResolver.openInputStream(output.uri)?.use { digest(it) } ?: throw IOException("The output copy cannot be verified")
@@ -76,11 +77,24 @@ internal object ScopedDownloads {
             }
             throw failure
         }
+        CancellationEpoch.check(ticket)
         val media = files.zip(exports).filter { (source, _) -> source.extension.lowercase(Locale.ROOT) in mediaExtensions }.map { (_, output) -> output.uri.toString() }
         // Delete private staging copies only after the destination copies have verified.
         files.forEach { it.delete() }
         directory.delete()
         media
+    }
+
+    private fun copyChecked(input: InputStream, output: java.io.OutputStream, ticket: Long): Long {
+        var copied = 0L
+        val buffer = ByteArray(64 * 1024)
+        while (true) {
+            CancellationEpoch.check(ticket)
+            val count = input.read(buffer)
+            if (count < 0) return copied
+            output.write(buffer, 0, count)
+            copied += count
+        }
     }
 
     private fun digest(input: InputStream): ByteArray {

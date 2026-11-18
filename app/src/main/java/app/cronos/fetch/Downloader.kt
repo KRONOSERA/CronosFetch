@@ -27,6 +27,9 @@ import app.cronos.fetch.util.VideoClip
 import app.cronos.fetch.util.VideoInfo
 import app.cronos.fetch.util.toHttpsUrl
 import com.yausername.youtubedl_android.YoutubeDL
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import app.cronos.fetch.util.NativeExecution
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -133,7 +136,7 @@ object Downloader {
 
         fun onCancel() {
             toKey().run {
-                YoutubeDL.destroyProcessById(this)
+                // NativeExecution owns cancellation for the single active job.
                 onProcessCanceled(this)
             }
         }
@@ -334,6 +337,7 @@ object Downloader {
                     )
                 }
                 .onSuccess { info ->
+                    currentCoroutineContext().ensureActive()
                     downloadResultTemp = downloadVideo(
                         videoInfo = info,
                         preferences = downloadPreferences
@@ -420,6 +424,7 @@ object Downloader {
         preferences: DownloadUtil.DownloadPreferences = DownloadUtil.DownloadPreferences()
     ): Result<List<String>> {
 
+        currentCoroutineContext().ensureActive()
         mutableTaskState.update { videoInfo.toTask(preferencesHash = preferences.hashCode()) }
 
         val isDownloadingPlaylist = downloaderState.value is State.DownloadingPlaylist
@@ -461,6 +466,7 @@ object Downloader {
                 isTaskAborted = !isDownloadingPlaylist
             )
         }.onSuccess {
+            currentCoroutineContext().ensureActive()
             if (!isDownloadingPlaylist) finishProcessing()
             val text =
                 context.getString(if (it.isEmpty()) R.string.status_completed else R.string.download_finish_notification)
@@ -561,7 +567,7 @@ object Downloader {
         isTaskAborted: Boolean = true,
         notificationId: Int? = null,
     ) {
-        if (th is YoutubeDL.CanceledException) return
+        if (th is YoutubeDL.CanceledException || th is java.util.concurrent.CancellationException) return
         val resId =
             if (isFetchingInfo) R.string.fetch_info_error_msg else R.string.download_error_msg
         ToastUtil.makeToastSuspend(context.getString(resId))
@@ -590,13 +596,14 @@ object Downloader {
     }
 
     fun cancelDownload() {
+        NativeExecution.cancel(context)
         val runningTask = taskState.value.taskId
         ToastUtil.makeToast(context.getString(R.string.task_canceled))
         currentJob?.cancel(CancellationException(context.getString(R.string.task_canceled)))
         updateState(State.Idle)
         clearProgressState(isFinished = false)
         runningTask.run {
-            YoutubeDL.destroyProcessById(this)
+            // NativeExecution owns cancellation for the single active job.
             NotificationUtil.cancelNotification(this.toNotificationId())
         }
     }

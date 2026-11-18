@@ -47,13 +47,8 @@ class NotificationActionReceiver : BroadcastReceiver() {
     private fun cancelTask(taskId: String?, notificationId: Int) {
         if (taskId == null || !ProcessKeys.accepts(taskId)) return
         NotificationUtil.cancelNotification(notificationId)
-        val result = YoutubeDL.getInstance().destroyProcessById(taskId)
-        NotificationUtil.cancelNotification(notificationId)
-        if (result) {
+        if (taskId == Downloader.taskState.value.taskId) Downloader.cancelDownload()
 
-            Downloader.onProcessCanceled(taskId)
-
-        }
     }
 
     private fun copyErrorReport(error: String, notificationId: Int) {

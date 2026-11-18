@@ -93,22 +93,26 @@ class DownloadViewModel @Inject constructor() : ViewModel() {
 
 
     private fun fetchInfoForFormatSelection(url: String) {
+        val ticket = app.cronos.fetch.util.CancellationEpoch.snapshot()
         Downloader.updateState(State.FetchingInfo)
         DownloadUtil.fetchVideoInfoFromUrl(url = url).onSuccess {
+            app.cronos.fetch.util.CancellationEpoch.check(ticket)
             showFormatSelectionPageOrDownload(it)
         }.onFailure {
             manageDownloadError(th = it, isFetchingInfo = true, isTaskAborted = true)
         }
-        Downloader.updateState(State.Idle)
+        if (app.cronos.fetch.util.CancellationEpoch.isCurrent(ticket)) Downloader.updateState(State.Idle)
     }
 
 
     private fun parsePlaylistInfo(url: String): Unit =
         Downloader.run {
+            val ticket = app.cronos.fetch.util.CancellationEpoch.snapshot()
             if (!isDownloaderAvailable()) return
             clearErrorState()
             updateState(State.FetchingInfo)
             DownloadUtil.getPlaylistOrVideoInfo(url).onSuccess { info ->
+                app.cronos.fetch.util.CancellationEpoch.check(ticket)
                 updateState(State.Idle)
                 when (info) {
                     is PlaylistResult -> {

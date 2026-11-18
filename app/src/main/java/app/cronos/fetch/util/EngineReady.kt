@@ -13,6 +13,8 @@ object EngineReady {
         initialized.countDown()
     }
 
+    fun isReady(): Boolean = initialized.count == 0L && failure == null
+
     fun await() {
         check(initialized.await(120, TimeUnit.SECONDS)) { "Engine initialization timed out" }
         check(failure == null) { "Engine initialization failed" }
