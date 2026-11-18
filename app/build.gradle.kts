@@ -202,6 +202,7 @@ dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 
     implementation(project(":color"))
+    implementation(libs.androidx.documentfile)
 
     //Core libs for the app
     implementation(libs.bundles.core)
