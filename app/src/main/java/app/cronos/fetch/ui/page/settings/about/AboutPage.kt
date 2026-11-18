@@ -104,8 +104,8 @@ fun AboutPage(
         LazyColumn(modifier = Modifier.padding(it)) {
             item {
                 PreferenceItem(
-                    title = stringResource(R.string.readme),
-                    description = stringResource(R.string.readme_desc),
+                    title = stringResource(R.string.original_source),
+                    description = stringResource(R.string.fork_attribution),
                     icon = Icons.Outlined.Description,
                 ) { openUrl(repoUrl) }
             }
@@ -117,15 +117,15 @@ fun AboutPage(
             }
             item {
                 PreferenceItem(
-                    title = stringResource(R.string.github_issue),
-                    description = stringResource(R.string.github_issue_desc),
+                    title = stringResource(R.string.upstream_issues),
+                    description = stringResource(R.string.upstream_support_notice),
                     icon = Icons.AutoMirrored.Outlined.ContactSupport,
                 ) { openUrl(githubIssueUrl) }
             }
             item {
                 PreferenceItem(
-                    title = stringResource(id = R.string.sponsor),
-                    description = stringResource(id = R.string.sponsor_desc),
+                    title = stringResource(id = R.string.original_sponsor),
+                    description = stringResource(id = R.string.original_sponsor_description),
                     icon = Icons.Outlined.VolunteerActivism
                 ) {
 //                    openUrl(githubSponsor)
@@ -134,14 +134,14 @@ fun AboutPage(
             }
             item {
                 PreferenceItem(
-                    title = stringResource(R.string.telegram_channel),
+                    title = stringResource(R.string.original_telegram),
                     description = telegramChannelUrl,
                     icon = painterResource(id = R.drawable.icons8_telegram_app)
                 ) { openUrl(telegramChannelUrl) }
             }
             item {
                 PreferenceItem(
-                    title = stringResource(R.string.matrix_space),
+                    title = stringResource(R.string.original_matrix),
                     description = matrixSpaceUrl,
                     icon = painterResource(id = R.drawable.icons8_matrix)
                 ) { openUrl(matrixSpaceUrl) }

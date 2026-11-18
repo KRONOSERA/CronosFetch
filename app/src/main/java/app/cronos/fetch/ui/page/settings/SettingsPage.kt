@@ -143,9 +143,9 @@ fun SettingsPage(
             if (!showBatteryHint && showSponsorMessage > 30)
                 item {
                     PreferencesHintCard(
-                        title = stringResource(id = R.string.sponsor),
+                        title = stringResource(id = R.string.original_sponsor),
                         icon = Icons.Rounded.VolunteerActivism,
-                        description = stringResource(id = R.string.sponsor_desc)
+                        description = stringResource(id = R.string.original_sponsor_description)
                     ) {
                         onNavigateTo(Route.DONATE)
                     }

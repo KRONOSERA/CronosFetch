@@ -471,4 +471,12 @@
         <item quantity="one">%d item</item>
         <item quantity="other">%d items</item>
     </plurals>
+    <string name="fork_attribution" translatable="false">Unofficial continuation of Seal by JunkFood02</string>
+    <string name="original_source" translatable="false">Original Seal source</string>
+    <string name="upstream_issues" translatable="false">Original Seal issues</string>
+    <string name="upstream_support_notice" translatable="false">Upstream does not maintain this fork. A fork support address has not been configured.</string>
+    <string name="original_telegram" translatable="false">Original Seal Telegram</string>
+    <string name="original_matrix" translatable="false">Original Seal Matrix</string>
+    <string name="original_sponsor" translatable="false">Support the original creator</string>
+    <string name="original_sponsor_description" translatable="false">JunkFood02’s GitHub Sponsors page</string>
 </resources>
