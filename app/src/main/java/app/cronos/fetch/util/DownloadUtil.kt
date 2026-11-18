@@ -81,7 +81,7 @@ object DownloadUtil {
             addOption("--dump-single-json")
             addOption("-o", BASENAME)
             addOption("-R", "1")
-            addOption("--socket-timeout", "5")
+            addOption("--socket-timeout", "30")
             downloadPreferences.run {
                 if (extractAudio) {
                     addOption("-x")
@@ -149,7 +149,7 @@ object DownloadUtil {
                 }
                 addOption("-R", "1")
                 addOption("--no-playlist")
-                addOption("--socket-timeout", "5")
+                addOption("--socket-timeout", "30")
             }
             return getVideoInfo(request, ticket)
         }
