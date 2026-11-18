@@ -4,7 +4,7 @@ androidGradlePlugin = "8.13.2"
 androidxComposeBom = "2026.03.01"
 androidxCore = "1.17.0"
 androidMaterial = "1.11.0"
-androidxAppCompat = "1.7.0-alpha03"
+androidxAppCompat = "1.7.1"
 androidxActivity = "1.12.4"
 androidxSplashscreen = "1.0.1"
 
