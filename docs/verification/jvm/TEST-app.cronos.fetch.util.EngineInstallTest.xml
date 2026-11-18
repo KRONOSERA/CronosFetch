@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.cronos.fetch.util.EngineInstallTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-18T07:40:18.004Z" hostname="4a4d63851153" time="0.017">
+  <properties/>
+  <testcase name="incompatibleRuntimeKeepsThePreviousEngine" classname="app.cronos.fetch.util.EngineInstallTest" time="0.012"/>
+  <testcase name="checksumFailureKeepsThePreviousWorkingEngine" classname="app.cronos.fetch.util.EngineInstallTest" time="0.001"/>
+  <testcase name="interruptedCopyKeepsThePreviousWorkingEngine" classname="app.cronos.fetch.util.EngineInstallTest" time="0.002"/>
+  <testcase name="successfulCopyReplacesOnlyAfterVerification" classname="app.cronos.fetch.util.EngineInstallTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

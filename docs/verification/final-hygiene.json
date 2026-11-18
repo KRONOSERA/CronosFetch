@@ -1,0 +1,40 @@
+{
+  "code_commit": "105043f7c6bb0b4e650f3d279d7b490888095678",
+  "fork_blobs_scanned": 465,
+  "inherited_credential_copies": 0,
+  "active_files_scanned": 415,
+  "private_key_or_token_literals": 0,
+  "license_byte_unchanged": true,
+  "original_source_copyright_or_spdx_lines_checked": 2,
+  "missing_original_source_notice_lines": 0,
+  "room_exported_schema_versions_byte_unchanged": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "schema_directory_changed_only_by_package_rename": true,
+  "diff_whitespace_errors": 0,
+  "workflow_static_parse": [
+    {
+      "file": ".github/workflows/android.yml",
+      "jobs": [
+        "unsigned-release"
+      ],
+      "triggers": [
+        "workflow_dispatch"
+      ]
+    },
+    {
+      "file": ".github/workflows/android_ci.yml",
+      "jobs": [
+        "debug-checks"
+      ],
+      "triggers": [
+        "pull_request"
+      ]
+    }
+  ],
+  "scope": "Static checks, not a complete dependency or security audit. Required original upstream/baseline objects unchanged."
+}

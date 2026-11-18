@@ -1,0 +1,56 @@
+{
+  "built_from_code_commit": "105043f7c6bb0b4e650f3d279d7b490888095678",
+  "build_command": "./gradlew --no-daemon -I <external-init> assembleDebug assembleRelease -PnoSplits -PABI_FILTERS=arm64-v8a",
+  "build_exit": 0,
+  "build_time": "2m 35s",
+  "jvm": {
+    "tests": 67,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "lint_issue_count": {
+    "app": 0,
+    "color": 0
+  },
+  "artifacts": [
+    {
+      "filename": "CronosFetch-0.1.0-arm64-debug.apk",
+      "bytes": 87668826,
+      "sha256": "451640849fc05b0d288b75c8a5a1e3d62328af91d0aea52959ad741ebf9aa09e",
+      "checks": {
+        "zipalign": {
+          "exit": 0,
+          "command": "/workspace/scratch/bad51db485c3/seal-toolchain/sdk/build-tools/35.0.0/zipalign -c -P 16 -v 4 /workspace/scratch/bad51db485c3/deliverables/CronosFetch-0.1.0-arm64-debug.apk"
+        },
+        "apksigner": {
+          "exit": 0,
+          "command": "/workspace/scratch/bad51db485c3/seal-toolchain/sdk/build-tools/35.0.0/apksigner verify --verbose --print-certs /workspace/scratch/bad51db485c3/deliverables/CronosFetch-0.1.0-arm64-debug.apk"
+        },
+        "badging": {
+          "exit": 0,
+          "command": "/workspace/scratch/bad51db485c3/seal-toolchain/sdk/build-tools/35.0.0/aapt dump badging /workspace/scratch/bad51db485c3/deliverables/CronosFetch-0.1.0-arm64-debug.apk"
+        }
+      }
+    },
+    {
+      "filename": "CronosFetch-0.1.0-arm64-unsigned.apk",
+      "bytes": 64799579,
+      "sha256": "b2cab9f98de64f506759019dcde78c75761467539af5abfad08638ea7fddf2fc",
+      "checks": {
+        "zipalign": {
+          "exit": 0,
+          "command": "/workspace/scratch/bad51db485c3/seal-toolchain/sdk/build-tools/35.0.0/zipalign -c -P 16 -v 4 /workspace/scratch/bad51db485c3/deliverables/CronosFetch-0.1.0-arm64-unsigned.apk"
+        },
+        "apksigner": {
+          "exit": 1,
+          "command": "/workspace/scratch/bad51db485c3/seal-toolchain/sdk/build-tools/35.0.0/apksigner verify --verbose --print-certs /workspace/scratch/bad51db485c3/deliverables/CronosFetch-0.1.0-arm64-unsigned.apk"
+        },
+        "badging": {
+          "exit": 0,
+          "command": "/workspace/scratch/bad51db485c3/seal-toolchain/sdk/build-tools/35.0.0/aapt dump badging /workspace/scratch/bad51db485c3/deliverables/CronosFetch-0.1.0-arm64-unsigned.apk"
+        }
+      }
+    }
+  ]
+}

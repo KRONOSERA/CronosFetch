@@ -1,65 +1,97 @@
 # Downloader engine
 
-The upstream tag bundles yt-dlp `2024.09.27` through
-`io.github.junkfood02.youtubedl-android:library:0.17.1`. The fork uses that
-wrapper and its Python 3.11 runtime with the official stable yt-dlp
-`2026.10.26` ZIP executable. See the [build notes](BUILD.md) for the
-upstream runtime updater and the [yt-dlp release](https://github.com/yt-dlp/yt-dlp/releases/tag/2026.10.26).
+## Pins and changes
 
-The **Update yt-dlp** row in General settings shows the active version after
-initialization. Install a newer signed release of the app to update the
-engine. Android verifies the signing identity when updating an installed app.
-At startup the app hashes the embedded release and stages the file beside the
-active engine. It synchronizes the staged file before renaming it into place.
-A write, checksum, or rename failure leaves the previous engine file in place.
+The original `v1.13.1` tag uses Android wrapper **0.17.1**, Python **3.11** and
+bundled yt-dlp **2024.09.27**. Its runtime stable/nightly updater downloads
+executable Python code using GitHub HTTPS, without validating the release
+signature/hash, and deletes the old engine directory during replacement.
 
-## Updating the pin
+Cronos Fetch uses `io.github.junkfood02.youtubedl-android` **0.18.1**, packaged
+Python **3.12**, FFmpeg, aria2c and QuickJS. The wrapper's own embedded yt-dlp
+2025.11.12 is replaced by the app's pinned official stable **2026.10.26** asset.
 
-Download the versioned `yt-dlp`, `SHA2-256SUMS`, and `SHA2-256SUMS.sig`
-assets from the official release. Use the [upstream signing key](https://github.com/yt-dlp/yt-dlp/blob/master/public.key)
-with fingerprint `AC0C BBE6 848D 6A87 3464 AF4E 57CF 6593 3B5A 7581`.
-Check the signature and checksum before replacing the app resource.
+- Official release: https://github.com/yt-dlp/yt-dlp/releases/tag/2026.10.26
+- Packaged `app/src/main/res/raw/ytdlp` SHA-256:
+  `e51e69e89489f199530f13d32a4342da3ddb2cf34842f364603a066db05afbf3`
+- Signed checksum key fingerprint:
+  `AC0C BBE6 848D 6A87 3464 AF4E 57CF 6593 3B5A 7581`
+- Signing key source: https://github.com/yt-dlp/yt-dlp/blob/master/public.key
+- Bundled EJS source: https://github.com/yt-dlp/ejs/tree/0.8.0
+
+The upstream signature was verified before the resource was committed. The key
+was bootstrapped from official GitHub HTTPS; its recorded fingerprint is not a
+claim of independent out-of-band identity verification. Unlicense, MIT and ISC
+notices for yt-dlp/EJS and their bundled JavaScript dependencies are retained
+in the app's license assets; upstream wrapper/runtime notices are also retained.
+
+## User-visible version and updating
+
+General settings shows the active engine version after initialization. Tap the
+update row for an explanation: install a newer signed Cronos Fetch app release.
+The fork has no configured public release channel yet. The app neither downloads
+engine code nor installs remote plugin/EJS components at runtime. Raw command,
+cookie, authentication, proxy and geo-bypass controls are disabled.
+
+`VerifiedEngineFile` stages in the active file's directory, synchronizes the
+candidate, checks its digest and invokes `EngineProbe`. The probe executes the
+packaged native Python with `--version`, ignores config/plugin/remote components,
+checks the expected release and has a 90-second deadline. Only a valid candidate
+is atomically renamed over the old file. The cached engine also gets a preflight.
+An installation failure retains the previous file and reports its actual version.
+`EngineReady` blocks entry until Python, FFmpeg and aria2c initialize successfully.
+
+Four JVM tests cover engine-copy success and rejected candidates, including an
+injected preflight failure. `EngineRollbackTest` verifies a real engine copy
+before/after a rejected replacement and checks packaged QuickJS. Consult the
+report for whether those Android tests actually ran. This file-level guarantee
+does not prove rollback of the wrapper's separate native-runtime extraction or
+an interrupted Android package installation.
+
+## Updating the pin as a maintainer
+
+Download `yt-dlp`, `SHA2-256SUMS`, `SHA2-256SUMS.sig` from the versioned official
+release. Obtain/review the upstream public key and verify the fingerprint first.
 
 ```sh
 gpg --show-keys --with-fingerprint public.key
 gpg --import public.key
 gpg --verify SHA2-256SUMS.sig SHA2-256SUMS
-grep '  yt-dlp$' SHA2-256SUMS | sha256sum --check -
+rg '  yt-dlp$' SHA2-256SUMS | sha256sum --check -
 python3 yt-dlp --version
 ```
 
-Replace `app/src/main/res/raw/ytdlp` and update `RELEASE` and
-`EXPECTED_HASH` in `BundledEngine.kt`. Review the release's Python and
-extractor dependencies. Preserve updated license files in the app's license
-assets. The yt-dlp and EJS code is distributed under the Unlicense. The
-bundled JavaScript asset headers retain the ISC and MIT notices for their
-dependencies. Matching source is available in the versioned release and
-[ytdlp-ejs 0.8.0 tag](https://github.com/yt-dlp/ejs/tree/0.8.0).
+Replace the app raw resource and update `BundledEngine.RELEASE` and its expected
+hash. Review Python, EJS and native-runtime requirements; update matching notices
+and corresponding source references. Run unit, instrumented rollback, video,
+audio and playlist checks, then build/sign a new app release. Never reuse an
+unverified runtime download or disable TLS validation to make an update work.
 
-The Regular Settings screen has no runtime yt-dlp fetch. The inherited
-custom-command feature remains a separate path that can pass arguments
-directly to the engine. Its hardening is tracked in the release checklist.
+## Fixtures and coverage boundaries
 
-## Verification
+Host engine checks downloaded a byte-identical licensed Blender MP4, extracted
+AAC to M4A and downloaded both HTML5 playlist entries from a local fixture server.
+The upstream Android baseline completed a two-second licensed excerpt through
+its normal UI. Exact historical commands are in [BUILD.md](BUILD.md).
 
-The build used `./gradlew assembleDebug testDebugUnitTest`. The resulting
-x86_64 APK contained `res/raw/ytdlp` with the signed release checksum.
+`EngineSmokeTest` generates owned two-second video/audio inside the Android test
+app using packaged FFmpeg, serves it over loopback and tests video, audio-only
+and a two-entry HTML5 playlist through the native engine. Its loopback calls
+are test-only: production input validation rejects HTTP/loopback. The fixture
+license and URLs are in [fixtures/README.md](fixtures/README.md).
 
-On the Linux build host, the official ZIP executable downloaded
-a byte-identical MP4, extracted one AAC stream to M4A, and downloaded both
-entries of an HTML5 media playlist. The fixtures used the Blender Foundation's
-[Big Buck Bunny trailer](https://media.w3.org/2010/05/bunny/trailer.mp4) and a
-five-second excerpt from it, under [CC BY 3.0](https://peach.blender.org/about/).
-The host ran `python3 -m http.server` with the fixtures and used these engine
-commands with its loopback URLs.
+`PermittedHttpsDownloadTest` is opt-in, fixed to Blender's CC BY 3.0 trailer:
+https://media.w3.org/2010/05/bunny/trailer.mp4
+License: https://peach.blender.org/about/ . It acknowledges the actual first-run
+UI, calls the normal downloader/foreground service, and checks published
+MediaStore video/audio tracks. It does not enable arbitrary network inputs.
 
-```sh
-python3 yt-dlp --ignore-config --proxy '' --no-progress -o 'video.%(ext)s' http://127.0.0.1:8876/bigbuckbunny-trailer.mp4
-python3 yt-dlp --ignore-config --proxy '' --no-progress -x --audio-format m4a -o 'audio.%(ext)s' http://127.0.0.1:8876/bigbuckbunny-trailer.mp4
-python3 yt-dlp --ignore-config --proxy '' --no-progress --yes-playlist -o '%(playlist_index)s-%(id)s.%(ext)s' http://127.0.0.1:8877/index.html
-```
+A Blender PeerTube playlist previously returned `Unsupported URL`; live YouTube
+extraction, authentication-requiring media and arbitrary source platforms are
+not established by generic fixture checks. See [TESTING.md](TESTING.md) and the
+verification report for actual results and network/emulator limitations.
 
-A public Blender PeerTube playlist was tried separately and returned
-`Unsupported URL` from the engine. The host checks leave Android playback,
-engine replacement under a simulated write failure, and live YouTube
-extraction unverified.
+The API 29 fixed-source HTTPS check passed after the inherited metadata socket
+timeout was raised from five to 30 seconds. It retained certificate validation
+and used a disclosed emulator-only transport/CA fixture; see BUILD_REPORT.md.
+This demonstrates the licensed direct-file path, not current YouTube extraction.

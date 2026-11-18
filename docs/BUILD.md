@@ -145,3 +145,79 @@ also left a partial file on the software emulator.
 The test server used a loopback URL and an authorized source copy. These
 results cover the Android app's direct-file flow. The build host's direct
 HTTPS attempt through the workspace network returned HTTP 403.
+
+
+## Continuation toolchain (2026-11-18)
+
+The continuation uses JDK 17 for both modules. The baseline above deliberately
+retains its original toolchains and source, and is a separate branch.
+
+| Component | Continuation version |
+| --- | --- |
+| JDK | Eclipse Temurin 17.0.21+9, official SHA-256 checked |
+| Gradle wrapper | 8.13, distribution SHA-256 pinned in wrapper properties |
+| Android Gradle Plugin | 8.13.2 |
+| Kotlin / Compose compiler plugin | 2.2.21 |
+| KSP | 2.2.21-2.0.5 |
+| Compile / target / minimum SDK | 36 revision 2 (extension 17) / 36 / 24 |
+| Build Tools | 35.0.0 |
+| SDK CLI used after recovery | 19.0, build 13114758 |
+| Platform Tools / Emulator | 37.0.1 / 37.2.13 (16740729) |
+| Compose BOM | 2026.03.01: Compose 1.10.6, Material 3 1.4.0 |
+| Room / Hilt / MMKV | 2.8.5 / 2.58 / 1.3.17 LTS |
+| Core / Activity / AppCompat | 1.17.0 / 1.12.4 / 1.7.1 |
+| Lifecycle / Navigation / Splashscreen | 2.10.0 / 2.9.8 / 1.2.0 |
+| Material Views / DocumentFile / AndroidX Hilt Compose | 1.13.0 / 1.1.0 / 1.3.0 |
+| Coroutines / Serialization / Datetime | 1.10.2 / 1.9.0 / 0.7.1 |
+| OkHttp / Coil / Accompanist permissions | 5.3.2 / 3.3.0 / 0.37.3 |
+| AndroidX Test Ext / Espresso / JUnit | 1.3.0 / 3.7.0 / 4.13.2 |
+| Downloader wrapper / yt-dlp | 0.18.1 / 2026.10.26 |
+
+Android Studio Rabbit 2 listed above was installed in the earlier workspace;
+the later workspace reset removed that installation. No successful IDE sync is
+claimed. All reported verification uses the Gradle wrapper. Use current stable
+Android Studio with its Gradle JDK set to 17 to reproduce the command-line build.
+
+```sh
+sdkmanager 'platform-tools' 'platforms;android-36' 'build-tools;35.0.0'
+export JAVA_HOME=/absolute/path/to/jdk-17
+export ANDROID_HOME=/absolute/path/to/android-sdk
+./gradlew --version
+./gradlew assembleDebug
+./gradlew testDebugUnitTest lintDebug :app:assembleDebugAndroidTest
+# Single-ABI emulator build:
+./gradlew assembleDebug testDebugUnitTest :app:assembleDebugAndroidTest -PnoSplits -PABI_FILTERS=x86_64
+# Single-ABI phone debug build:
+./gradlew assembleDebug -PnoSplits -PABI_FILTERS=arm64-v8a
+# Release candidates are unsigned:
+./gradlew assembleRelease -PnoSplits -PABI_FILTERS=arm64-v8a
+```
+
+The restricted build environment used an external local read-through cache of
+Google Maven, Maven Central and the Gradle plugin portal through an init script.
+That cache is not an app repository or runtime dependency. The wrapper commands
+were prefixed with `--no-daemon -I <external-init-script>` and the user-level
+worker/JVM limits above. No proxy credentials or workspace certificates are
+committed. See [BUILD_REPORT.md](../BUILD_REPORT.md) for per-step outcomes.
+
+Newer Compose/AndroidX and Hilt lines require SDK 37 or AGP 9; those are a later
+migration rather than an unverified simultaneous build-system jump. MMKV 1.3.17
+is the maintained 32-bit LTS line; MMKV 2.x would drop the currently buildable
+32-bit ABIs. Source metadata links and remaining transitive dependencies are
+listed in the report.
+
+## Process-order disclosure
+
+The baseline build and launch were verified first. Engine pinning and the rename
+were started before the baseline's permitted-download proof was complete. That
+proof was subsequently obtained on the untouched `revive/baseline` branch.
+This did not satisfy the requested strict phase order; the Git history is kept
+honestly and has not been rewritten to imply otherwise.
+
+
+On Windows PowerShell use `./gradlew.bat` in place of `./gradlew`, with JDK 17
+selected for Gradle in Android Studio and the same SDK packages installed.
+The continuation no longer uses the inherited optional Foojay toolchain resolver
+or JitPack repository; JDK 17 must be installed. UI inspection tooling is included
+only in debug builds. Both ARM64 debug and unsigned release builds were verified;
+release runtime behavior and production signing remain untested.

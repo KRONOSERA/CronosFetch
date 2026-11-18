@@ -1,0 +1,64 @@
+Android 28 boot wait: 0s
+Android 28 boot wait: 30s
+Android 28 boot wait: 62s
+Android 28 boot wait: 91s
+Android 28 boot wait: 122s
+Android 28 booted; measured timeout multiplier=
+Android 28 installing the source-built app (non-streaming)
+Android 28 installed the source-built app and test APKs
+Android 28 native runtime warm-up finished
+Android 28 instrumented checks running: 0s
+Android 28 instrumented checks running: 61s
+INSTRUMENTATION_STATUS: class=app.cronos.fetch.NativeCancellationTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=3
+INSTRUMENTATION_STATUS: stream=
+app.cronos.fetch.NativeCancellationTest:
+INSTRUMENTATION_STATUS: test=cancellationStopsOwnedPythonAndItsNativeChild
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=app.cronos.fetch.NativeCancellationTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=3
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=cancellationStopsOwnedPythonAndItsNativeChild
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=app.cronos.fetch.FirstRunTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=3
+INSTRUMENTATION_STATUS: stream=
+app.cronos.fetch.FirstRunTest:
+INSTRUMENTATION_STATUS: test=acknowledgmentIsRequiredAndPersistsAcrossLaunches
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=app.cronos.fetch.FirstRunTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=3
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=acknowledgmentIsRequiredAndPersistsAcrossLaunches
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=app.cronos.fetch.FirstRunTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=3
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=aDifferentMajorRequiresAcknowledgmentAndRetainsItsPriorRecord
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=app.cronos.fetch.FirstRunTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=3
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=aDifferentMajorRequiresAcknowledgmentAndRetainsItsPriorRecord
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 84.897
+
+OK (3 tests)
+
+
+INSTRUMENTATION_CODE: -1
+

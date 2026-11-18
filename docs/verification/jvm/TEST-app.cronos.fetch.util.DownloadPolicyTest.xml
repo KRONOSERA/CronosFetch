@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.cronos.fetch.util.DownloadPolicyTest" tests="44" skipped="0" failures="0" errors="0" timestamp="2026-11-18T07:40:17.989Z" hostname="4a4d63851153" time="0.012">
+  <properties/>
+  <testcase name="validatesUntrustedInput[0: allowed=true]" classname="app.cronos.fetch.util.DownloadPolicyTest" time="0.003"/>
+  <testcase name="validatesUntrustedInput[1: allowed=true]" classname="app.cronos.fetch.util.DownloadPolicyTest" time="0.001"/>
+  <testcase name="validatesUntrustedInput[2: allowed=true]" classname="app.cronos.fetch.util.DownloadPolicyTest" time="0.0"/>
+  <testcase name="validatesUntrustedInput[3: allowed=true]" classname="app.cronos.fetch.util.DownloadPolicyTest" time="0.0"/>
+  <testcase name="validatesUntrustedInput[4: allowed=true]" classname="app.cronos.fetch.util.DownloadPolicyTest" time="0.001"/>
+  <testcase name="validatesUntrustedInput[5: allowed=true]" classname="app.cronos.fetch.util.DownloadPolicyTest" time="0.0"/>
+  <testcase name="validatesUntrustedInput[6: allowed=true]" classname="app.cronos.fetch.util.DownloadPolicyTest" time="0.0"/>
+  <testcase name="validatesUntrustedInput[7: allowed=true]" classname="app.cronos.fetch.util.DownloadPolicyTest" time="0.0"/>
+  <testcase name="validatesUntrustedInput[8: allowed=true]" classname="app.cronos.fetch.util.DownloadPolicyTest" time="0.0"/>
+  <testcase name="validatesUntrustedInput[9: allowed=true]" classname="app.cronos.fetch.util.DownloadPolicyTest" time="0.001"/>
+  <testcase name="validatesUntrustedInput[10: allowed=false]" classname="app.cronos.fetch.util.DownloadPolicyTest" time="0.0"/>
+  <testcase name="validatesUntrustedInput[11: allowed=false]" classname="app.cronos.fetch.util.DownloadPolicyTest" time="0.0"/>
+  <testcase name="validatesUntrustedInput[12: allowed=false]" classname="app.cronos.fetch.util.DownloadPolicyTest" time="0.001"/>
+  <testcase name="validatesUntrustedInput[13: allowed=false]" classname="app.cronos.fetch.util.DownloadPolicyTest" time="0.0"/>
+  <testcase name="validatesUntrustedInput[14: allowed=false]" classname="app.cronos.fetch.util.DownloadPolicyTest" time="0.0"/>
+  <testcase name="validatesUntrustedInput[15: allowed=false]" classname="app.cronos.fetch.util.DownloadPolicyTest" time="0.001"/>
+  <testcase name="validatesUntrustedInput[16: allowed=false]" classname="app.cronos.fetch.util.DownloadPolicyTest" time="0.0"/>
+  <testcase name="validatesUntrustedInput[17: allowed=false]" classname="app.cronos.fetch.util.DownloadPolicyTest" time="0.0"/>
+  <testcase name="validatesUntrustedInput[18: allowed=false]" classname="app.cronos.fetch.util.DownloadPolicyTest" time="0.0"/>
+  <testcase name="validatesUntrustedInput[19: allowed=false]" classname="app.cronos.fetch.util.DownloadPolicyTest" time="0.0"/>
+  <testcase name="validatesUntrustedInput[20: allowed=false]" classname="app.cronos.fetch.util.DownloadPolicyTest" time="0.0"/>
+  <testcase name="validatesUntrustedInput[21: allowed=false]" classname="app.cronos.fetch.util.DownloadPolicyTest" time="0.0"/>
+  <testcase name="validatesUntrustedInput[22: allowed=false]" classname="app.cronos.fetch.util.DownloadPolicyTest" time="0.001"/>
+  <testcase name="validatesUntrustedInput[23: allowed=false]" classname="app.cronos.fetch.util.DownloadPolicyTest" time="0.0"/>
+  <testcase name="validatesUntrustedInput[24: allowed=false]" classname="app.cronos.fetch.util.DownloadPolicyTest" time="0.0"/>
+  <testcase name="validatesUntrustedInput[25: allowed=false]" classname="app.cronos.fetch.util.DownloadPolicyTest" time="0.0"/>
+  <testcase name="validatesUntrustedInput[26: allowed=false]" classname="app.cronos.fetch.util.DownloadPolicyTest" time="0.0"/>
+  <testcase name="validatesUntrustedInput[27: allowed=false]" classname="app.cronos.fetch.util.DownloadPolicyTest" time="0.0"/>
+  <testcase name="validatesUntrustedInput[28: allowed=false]" classname="app.cronos.fetch.util.DownloadPolicyTest" time="0.0"/>
+  <testcase name="validatesUntrustedInput[29: allowed=false]" classname="app.cronos.fetch.util.DownloadPolicyTest" time="0.0"/>
+  <testcase name="validatesUntrustedInput[30: allowed=false]" classname="app.cronos.fetch.util.DownloadPolicyTest" time="0.0"/>
+  <testcase name="validatesUntrustedInput[31: allowed=false]" classname="app.cronos.fetch.util.DownloadPolicyTest" time="0.001"/>
+  <testcase name="validatesUntrustedInput[32: allowed=false]" classname="app.cronos.fetch.util.DownloadPolicyTest" time="0.0"/>
+  <testcase name="validatesUntrustedInput[33: allowed=false]" classname="app.cronos.fetch.util.DownloadPolicyTest" time="0.0"/>
+  <testcase name="validatesUntrustedInput[34: allowed=false]" classname="app.cronos.fetch.util.DownloadPolicyTest" time="0.0"/>
+  <testcase name="validatesUntrustedInput[35: allowed=false]" classname="app.cronos.fetch.util.DownloadPolicyTest" time="0.0"/>
+  <testcase name="validatesUntrustedInput[36: allowed=false]" classname="app.cronos.fetch.util.DownloadPolicyTest" time="0.0"/>
+  <testcase name="validatesUntrustedInput[37: allowed=false]" classname="app.cronos.fetch.util.DownloadPolicyTest" time="0.0"/>
+  <testcase name="validatesUntrustedInput[38: allowed=false]" classname="app.cronos.fetch.util.DownloadPolicyTest" time="0.0"/>
+  <testcase name="validatesUntrustedInput[39: allowed=false]" classname="app.cronos.fetch.util.DownloadPolicyTest" time="0.0"/>
+  <testcase name="validatesUntrustedInput[40: allowed=false]" classname="app.cronos.fetch.util.DownloadPolicyTest" time="0.0"/>
+  <testcase name="validatesUntrustedInput[41: allowed=false]" classname="app.cronos.fetch.util.DownloadPolicyTest" time="0.0"/>
+  <testcase name="validatesUntrustedInput[42: allowed=false]" classname="app.cronos.fetch.util.DownloadPolicyTest" time="0.0"/>
+  <testcase name="validatesUntrustedInput[43: allowed=false]" classname="app.cronos.fetch.util.DownloadPolicyTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

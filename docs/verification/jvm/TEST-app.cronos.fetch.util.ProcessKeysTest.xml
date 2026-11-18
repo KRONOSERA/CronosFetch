@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.cronos.fetch.util.ProcessKeysTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-18T07:40:18.033Z" hostname="4a4d63851153" time="0.006">
+  <properties/>
+  <testcase name="untrustedMetadataNeverBecomesShellSyntax" classname="app.cronos.fetch.util.ProcessKeysTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

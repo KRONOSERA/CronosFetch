@@ -1,0 +1,11 @@
+{
+  "api": "36",
+  "hardware_acceleration": false,
+  "booted": false,
+  "public_network_test": true,
+  "test_class": null,
+  "adb_root_setup": "restarting adbd as root",
+  "timeout_setup": "",
+  "timeout_setup_value": "100",
+  "error": "Software emulator did not finish booting within ten minutes"
+}

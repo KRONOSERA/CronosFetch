@@ -1,0 +1,14 @@
+{
+  "api": "28",
+  "hardware_acceleration": false,
+  "booted": true,
+  "public_network_test": false,
+  "test_class": "app.cronos.fetch.NativeCancellationTest,app.cronos.fetch.FirstRunTest",
+  "fingerprint": "Android/sdk_phone_x86_64/generic_x86_64:9/PSR1.180720.012/4923214:userdebug/test-keys",
+  "hw_timeout_multiplier": "",
+  "page_size": 4096,
+  "install_app": "/workspace/scratch/bad51db485c3/seal-toolchain/device-x86_64.apk: 1 file pushed, 0 skipped. 9.5 MB/s (93199917 bytes in 9.324s)\nPerforming Push Install\nSuccess\n",
+  "install_tests": "/workspace/scratch/bad51db485c3/seal-toolchain/device-tests.apk: 1 file pushed, 0 skipped. 475.1 MB/s (1056278 bytes in 0.002s)\nPerforming Push Install\nSuccess\n",
+  "instrumentation_shell_exit": 0,
+  "instrumentation_ok": true
+}

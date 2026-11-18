@@ -1,9 +1,25 @@
-## Cronos Fetch development
+## Cronos Fetch development — unreleased, 2026-11-18
 
 - Begin an unofficial continuation of Seal by JunkFood02 at the official
   `v1.13.1` tag. Preserve the GNU General Public License, version 3, and
   the upstream credits and notices.
-- Adopt the Cronos Fetch name, app ID, namespace, and launcher mark.
+- Adopt the Cronos Fetch name, app ID `app.cronos.fetch`, Kotlin namespace and
+  launcher mark in one rename commit. Debug ID: `app.cronos.fetch.debug`.
+- Raise minimum Android to API 24 and compile/target to API 36; Android 5/6
+  are no longer supported. Upgrade the JDK, Gradle, AGP, Kotlin, Compose and
+  AndroidX libraries in separately verified dependency commits.
+- Add timestamped per-major consent, HTTPS source validation, filename
+  sanitization and redacted local diagnostics.
+- Export through MediaStore/SAF without legacy storage permissions. Retain
+  downloaded media and versioned legacy settings; leave Room schema 5 intact.
+- Declare the data-sync foreground service and cancel owned native children.
+- Disable cookies, authentication/proxy controls, raw command execution and the
+  inherited credential-based sponsor API query. Preserve upstream attribution.
+- Add unit/device tests, PR CI and build, security, testing and signing notes.
+- This is an untagged candidate. See BUILD_REPORT.md for actual verification
+  and known gaps; no `v0.1.0-revive` release is asserted.
+- Bound metadata/playlist handshakes to 30 seconds; classify network failures
+  without including raw messages in diagnostics.
 - Bundle the signed yt-dlp `2026.10.26` release and update through signed
   app releases.
 

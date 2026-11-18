@@ -1,0 +1,34 @@
+[
+  {
+    "commit": "7f52f6a6",
+    "exit": 0,
+    "seconds": 83,
+    "command": "./gradlew --no-daemon --offline -I <external-init> :app:compileDebugKotlin -PnoSplits -PABI_FILTERS=x86_64",
+    "original_commit": "2aceb72f",
+    "tree_unchanged_after_scrub": true
+  },
+  {
+    "commit": "f472faf0",
+    "exit": 0,
+    "seconds": 61,
+    "command": "./gradlew --no-daemon --offline -I <external-init> :app:compileDebugKotlin -PnoSplits -PABI_FILTERS=x86_64",
+    "original_commit": "859ff49e",
+    "tree_unchanged_after_scrub": true
+  },
+  {
+    "commit": "6eb99037",
+    "exit": 0,
+    "seconds": 49,
+    "command": "./gradlew --no-daemon --offline -I <external-init> :app:compileDebugKotlin -PnoSplits -PABI_FILTERS=x86_64",
+    "original_commit": "e6d17ee9",
+    "tree_unchanged_after_scrub": true
+  },
+  {
+    "commit": "5a21babd",
+    "exit": 0,
+    "seconds": 75,
+    "command": "./gradlew --no-daemon --offline -I <external-init> :app:compileDebugKotlin -PnoSplits -PABI_FILTERS=x86_64",
+    "original_commit": "2e85ed36",
+    "tree_unchanged_after_scrub": true
+  }
+]

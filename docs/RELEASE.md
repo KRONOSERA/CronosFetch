@@ -12,9 +12,10 @@ keytool -genkeypair -storetype PKCS12 \
 ```
 
 Keep a restricted backup of the key and record its certificate fingerprint.
-Keep the release key separate from the debug key. For an APK release, build
-with no project keystore properties and sign the aligned artifact outside
-the working tree.
+Keep the release key separate from the debug key. For an APK release, build the unsigned candidate and sign the aligned artifact
+outside the working tree. Gradle never reads `keystore.properties`; it uses the
+standard debug identity only for debug variants and leaves release variants
+unsigned. There is no release fallback to the debug key.
 
 ```sh
 ./gradlew assembleRelease
@@ -52,3 +53,11 @@ Keep signing secrets out of PR jobs and the repository. Use the same
 signing identity for later updates. Enable private reporting before
 publishing. Tag `v0.1.0-revive` only after the baseline, engine, platform,
 safety, and test gates have passed.
+
+
+The manual release-candidate workflow uploads unsigned build artifacts only.
+It does not sign, tag, publish a release or modify repository contents. Production
+signing, key backup/recovery, a protected CI signing environment and Play upload
+have not been exercised. Configure the private security contact and a fork
+release location first. Never use the placeholder address or upstream Seal's
+release link as the fork's release support channel.

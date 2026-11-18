@@ -1,0 +1,168 @@
+Android 29 boot wait: 0s
+Android 29 boot wait: 30s
+Android 29 boot wait: 61s
+Android 29 boot wait: 91s
+Android 29 boot wait: 121s
+Android 29 booted; measured timeout multiplier=
+Android 29 installing the source-built app (non-streaming)
+Android 29 installed the source-built app and test APKs
+Android 29 native runtime warm-up finished
+Android 29 instrumented checks running: 0s
+Android 29 instrumented checks running: 61s
+Android 29 instrumented checks running: 120s
+Android 29 instrumented checks running: 180s
+Android 29 instrumented checks running: 241s
+Android 29 instrumented checks running: 300s
+Android 29 instrumented checks running: 360s
+Android 29 instrumented checks running: 421s
+Android 29 instrumented checks running: 480s
+Android 29 instrumented checks running: 541s
+TRUMENTATION_STATUS: class=app.cronos.fetch.EngineSmokeTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=11
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=ownedVideoAudioAndPlaylistCompleteWithThePackagedEngine
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=app.cronos.fetch.ExampleInstrumentedTest
+INSTRUMENTATION_STATUS: current=4
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=11
+INSTRUMENTATION_STATUS: stream=
+app.cronos.fetch.ExampleInstrumentedTest:
+INSTRUMENTATION_STATUS: test=useAppContext
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=app.cronos.fetch.ExampleInstrumentedTest
+INSTRUMENTATION_STATUS: current=4
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=11
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=useAppContext
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=app.cronos.fetch.FirstRunTest
+INSTRUMENTATION_STATUS: current=5
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=11
+INSTRUMENTATION_STATUS: stream=
+app.cronos.fetch.FirstRunTest:
+INSTRUMENTATION_STATUS: test=acknowledgmentIsRequiredAndPersistsAcrossLaunches
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=app.cronos.fetch.FirstRunTest
+INSTRUMENTATION_STATUS: current=5
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=11
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=acknowledgmentIsRequiredAndPersistsAcrossLaunches
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=app.cronos.fetch.FirstRunTest
+INSTRUMENTATION_STATUS: current=6
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=11
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=aDifferentMajorRequiresAcknowledgmentAndRetainsItsPriorRecord
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=app.cronos.fetch.FirstRunTest
+INSTRUMENTATION_STATUS: current=6
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=11
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=aDifferentMajorRequiresAcknowledgmentAndRetainsItsPriorRecord
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=app.cronos.fetch.NativeCancellationTest
+INSTRUMENTATION_STATUS: current=7
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=11
+INSTRUMENTATION_STATUS: stream=
+app.cronos.fetch.NativeCancellationTest:
+INSTRUMENTATION_STATUS: test=cancellationStopsOwnedPythonAndItsNativeChild
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=app.cronos.fetch.NativeCancellationTest
+INSTRUMENTATION_STATUS: current=7
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=11
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=cancellationStopsOwnedPythonAndItsNativeChild
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=app.cronos.fetch.PermittedHttpsDownloadTest
+INSTRUMENTATION_STATUS: current=8
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=11
+INSTRUMENTATION_STATUS: stream=
+app.cronos.fetch.PermittedHttpsDownloadTest:
+INSTRUMENTATION_STATUS: test=acknowledgedHttpsDownloadUsesTheForegroundServiceAndMediaStore
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=app.cronos.fetch.PermittedHttpsDownloadTest
+INSTRUMENTATION_STATUS: current=8
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=11
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: The permitted download failed; its redacted diagnostic is available in the app
+	at org.junit.Assert.fail(Assert.java:89)
+	at app.cronos.fetch.PermittedHttpsDownloadTest.acknowledgedHttpsDownloadUsesTheForegroundServiceAndMediaStore(PermittedHttpsDownloadTest.kt:50)
+
+INSTRUMENTATION_STATUS: stream=
+Error in acknowledgedHttpsDownloadUsesTheForegroundServiceAndMediaStore(app.cronos.fetch.PermittedHttpsDownloadTest):
+java.lang.AssertionError: The permitted download failed; its redacted diagnostic is available in the app
+	at org.junit.Assert.fail(Assert.java:89)
+	at app.cronos.fetch.PermittedHttpsDownloadTest.acknowledgedHttpsDownloadUsesTheForegroundServiceAndMediaStore(PermittedHttpsDownloadTest.kt:50)
+
+INSTRUMENTATION_STATUS: test=acknowledgedHttpsDownloadUsesTheForegroundServiceAndMediaStore
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=app.cronos.fetch.ScopedStorageTest
+INSTRUMENTATION_STATUS: current=9
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=11
+INSTRUMENTATION_STATUS: stream=
+app.cronos.fetch.ScopedStorageTest:
+INSTRUMENTATION_STATUS: test=duplicateNamesAndFailuresNeverOverwritePublishedMedia
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=app.cronos.fetch.ScopedStorageTest
+INSTRUMENTATION_STATUS: current=9
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=11
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=duplicateNamesAndFailuresNeverOverwritePublishedMedia
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=app.cronos.fetch.ScopedStorageTest
+INSTRUMENTATION_STATUS: current=10
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=11
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=cancellationKeepsThePrivateSourceCopy
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=app.cronos.fetch.ScopedStorageTest
+INSTRUMENTATION_STATUS: current=10
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=11
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=cancellationKeepsThePrivateSourceCopy
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=app.cronos.fetch.SettingsCopyTest
+INSTRUMENTATION_STATUS: current=11
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=11
+INSTRUMENTATION_STATUS: stream=
+app.cronos.fetch.SettingsCopyTest:
+INSTRUMENTATION_STATUS: test=migrationRunsOnAnActualMmkvBackupWithoutChangingTheOriginal
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=app.cronos.fetch.SettingsCopyTest
+INSTRUMENTATION_STATUS: current=11
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=11
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=migrationRunsOnAnActualMmkvBackupWithoutChangingTheOriginal
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 550.819
+There was 1 failure:
+1) acknowledgedHttpsDownloadUsesTheForegroundServiceAndMediaStore(app.cronos.fetch.PermittedHttpsDownloadTest)
+java.lang.AssertionError: The permitted download failed; its redacted diagnostic is available in the app
+	at org.junit.Assert.fail(Assert.java:89)
+	at app.cronos.fetch.PermittedHttpsDownloadTest.acknowledgedHttpsDownloadUsesTheForegroundServiceAndMediaStore(PermittedHttpsDownloadTest.kt:50)
+
+FAILURES!!!
+Tests run: 11,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1
+

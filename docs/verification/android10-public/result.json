@@ -1,0 +1,37 @@
+{
+  "api": "29",
+  "hardware_acceleration": false,
+  "booted": true,
+  "public_network_test": true,
+  "test_class": "app.cronos.fetch.PermittedHttpsDownloadTest",
+  "fingerprint": "Android/sdk_phone_x86_64/generic_x86_64:10/QSR1.210820.001/7663313:userdebug/test-keys",
+  "hw_timeout_multiplier": "",
+  "page_size": "4096",
+  "install_app": "/workspace/scratch/bad51db485c3/seal-toolchain/device-x86_64.apk: 1 file pushed, 0 skipped. 7.1 MB/s (90868387 bytes in 12.230s)\nPerforming Push Install\nSuccess\n",
+  "install_tests": "/workspace/scratch/bad51db485c3/seal-toolchain/device-tests.apk: 1 file pushed, 0 skipped. 1244.3 MB/s (1033529 bytes in 0.001s)\nPerforming Push Install\nSuccess\n",
+  "test_proxy_trust": {
+    "scope": "emulator private Python CA file only; APK unchanged",
+    "original_sha256": "f290e6acaf904a4121424ca3ebdd70652780707e28e8af999221786b86bb1975",
+    "extended_sha256": "da0f805057163d99430c1c6f992b91a1f88d6c46674dd0376139e287fe851848"
+  },
+  "fixed_source_route": {
+    "scope": "test emulator only; one fixed CC BY source; production APK unchanged; TLS validation retained",
+    "host": "media.w3.org",
+    "events": [
+      {
+        "connect_http_status": "200"
+      },
+      {
+        "connect_http_status": "200"
+      },
+      {
+        "connect_http_status": "200"
+      }
+    ]
+  },
+  "route_adb_root": "restarting adbd as root",
+  "instrumentation_shell_exit": 0,
+  "instrumentation_ok": true,
+  "test_hosts_restored": true,
+  "test_ca_restored": true
+}
