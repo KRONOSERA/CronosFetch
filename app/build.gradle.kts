@@ -231,7 +231,7 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test)
 
     //UI debugging library for Jetpack Compose
-    implementation(libs.androidx.compose.ui.tooling)
+    debugImplementation(libs.androidx.compose.ui.tooling)
 
 }
 
