@@ -1,6 +1,5 @@
 package app.cronos.fetch.ui.page.settings.about
 
-import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -117,7 +116,7 @@ fun DonatePage(onNavigateBack: () -> Unit) {
     LaunchedEffect(Unit) {
         launch(Dispatchers.IO) {
             SHOW_SPONSOR_MSG.updateInt(0)
-            SponsorUtil.getSponsors().onFailure { Log.e(TAG, "DonatePage: ", it) }.onSuccess {
+            SponsorUtil.getSponsors().onFailure { app.cronos.fetch.util.SafeDiagnostics.report(it) }.onSuccess {
                 it.data.viewer.sponsorshipsAsMaintainer.nodes.run {
                     sponsorList.addAll(filter { node ->
                         (node.tier?.monthlyPriceInDollars ?: 0) in 5 until 10

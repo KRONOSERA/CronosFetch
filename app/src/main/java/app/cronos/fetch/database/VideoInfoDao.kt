@@ -10,7 +10,6 @@ import app.cronos.fetch.database.objects.CommandTemplate
 import app.cronos.fetch.database.objects.CookieProfile
 import app.cronos.fetch.database.objects.DownloadedVideoInfo
 import app.cronos.fetch.database.objects.OptionShortcut
-import app.cronos.fetch.util.FileUtil
 import kotlinx.coroutines.flow.Flow
 
 @Dao

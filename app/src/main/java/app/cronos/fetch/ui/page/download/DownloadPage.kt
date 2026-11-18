@@ -58,7 +58,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
@@ -114,8 +113,6 @@ import app.cronos.fetch.util.PreferenceUtil.getBoolean
 import app.cronos.fetch.util.PreferenceUtil.updateBoolean
 import app.cronos.fetch.util.ToastUtil
 import app.cronos.fetch.util.matchUrlFromClipboard
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 
 @OptIn(
@@ -129,7 +126,6 @@ fun DownloadPage(
     navigateToPlaylistPage: () -> Unit = {},
     navigateToFormatPage: () -> Unit = {},
     onNavigateToTaskList: () -> Unit = {},
-    onNavigateToCookieGeneratorPage: (String) -> Unit = {},
     downloadViewModel: DownloadViewModel = hiltViewModel(),
 ) {
 
@@ -284,7 +280,6 @@ fun DownloadPage(
 
         DownloadSettingDialog(useDialog = useDialog,
             showDialog = showDownloadDialog,
-            onNavigateToCookieGeneratorPage = onNavigateToCookieGeneratorPage,
             onDownloadConfirm = { checkPermissionOrDownload() },
             onDismissRequest = {
                 showDownloadDialog = false
@@ -477,7 +472,7 @@ fun DownloadPageImpl(
                         errorReport = errorState.report
                     ) {
                         view.longPressHapticFeedback()
-                        clipboardManager.setText(AnnotatedString(App.getVersionReport() + "\nURL: ${errorState.url}\n${errorState.report}"))
+                        clipboardManager.setText(AnnotatedString(App.getVersionReport() + "\n${errorState.report}"))
                         ToastUtil.makeToast(R.string.error_copied)
                     }
                 }

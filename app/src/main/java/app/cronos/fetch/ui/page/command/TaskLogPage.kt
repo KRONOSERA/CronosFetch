@@ -1,6 +1,5 @@
 package app.cronos.fetch.ui.page.command
 
-import android.util.Log
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -55,7 +54,7 @@ private const val TAG = "TaskLogPage"
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TaskLogPage(onNavigateBack: () -> Unit, taskHashCode: Int) {
-    Log.d(TAG, "TaskLogPage: $taskHashCode")
+
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val task = Downloader.mutableTaskList.values.find { it.hashCode() == taskHashCode } ?: return
     val clipboardManager = LocalClipboardManager.current

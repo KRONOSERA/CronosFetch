@@ -2,7 +2,6 @@ package app.cronos.fetch.ui.component
 
 import android.graphics.Path
 import android.view.animation.PathInterpolator
-import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -12,9 +11,6 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import app.cronos.fetch.R
-import app.cronos.fetch.ui.common.motion.toEasing
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

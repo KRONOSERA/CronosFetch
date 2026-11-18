@@ -3,7 +3,7 @@ package app.cronos.fetch
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
-import android.util.Log
+import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -13,17 +13,16 @@ import androidx.compose.runtime.collectAsState
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
-import androidx.lifecycle.viewmodel.compose.viewModel
 import app.cronos.fetch.App.Companion.context
 import app.cronos.fetch.ui.common.LocalDarkTheme
 import app.cronos.fetch.ui.common.LocalDynamicColorSwitch
 import app.cronos.fetch.ui.common.SettingsProvider
 import app.cronos.fetch.ui.page.HomeEntry
 import app.cronos.fetch.ui.page.download.DownloadViewModel
-import app.cronos.fetch.ui.page.settings.network.CookiesViewModel
 import app.cronos.fetch.ui.theme.SealTheme
 import app.cronos.fetch.util.PreferenceUtil
-import app.cronos.fetch.util.matchUrlFromSharedText
+import app.cronos.fetch.util.DownloadPolicy
+import app.cronos.fetch.ui.page.download.DownloadNotice
 import app.cronos.fetch.util.setLanguage
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.runBlocking
@@ -47,8 +46,8 @@ class MainActivity : AppCompatActivity() {
             }
         }
         context = this.baseContext
+        handleShareIntent(intent)
         setContent {
-            val cookiesViewModel: CookiesViewModel = viewModel()
 
             val isUrlSharingTriggered =
                 downloadViewModel.viewStateFlow.collectAsState().value.isUrlSharingTriggered
@@ -59,60 +58,36 @@ class MainActivity : AppCompatActivity() {
                     isHighContrastModeEnabled = LocalDarkTheme.current.isHighContrastModeEnabled,
                     isDynamicColorEnabled = LocalDynamicColorSwitch.current,
                 ) {
-                    HomeEntry(
-                        downloadViewModel = downloadViewModel,
-                        cookiesViewModel = cookiesViewModel,
-                        isUrlShared = isUrlSharingTriggered
-                    )
+                    DownloadNotice(onExit = ::finish) {
+                        HomeEntry(
+                            downloadViewModel = downloadViewModel,
+                            isUrlShared = isUrlSharingTriggered
+                        )
+                    }
                 }
             }
 
-            handleShareIntent(intent)
         }
     }
 
     override fun onNewIntent(intent: Intent) {
-        handleShareIntent(intent)
         super.onNewIntent(intent)
+        setIntent(intent)
+        handleShareIntent(intent)
     }
 
     private fun handleShareIntent(intent: Intent) {
-        Log.d(TAG, "handleShareIntent: $intent")
-
-        when (intent.action) {
-            Intent.ACTION_VIEW -> {
-                intent.dataString?.let {
-                    sharedUrl = it
-                    downloadViewModel.updateUrl(sharedUrl, true)
-                }
+        val url = runCatching {
+            when (intent.action) {
+                Intent.ACTION_VIEW -> intent.dataString
+                Intent.ACTION_SEND -> intent.getStringExtra(Intent.EXTRA_TEXT)
+                else -> null
             }
-
-            Intent.ACTION_SEND -> {
-                intent.getStringExtra(Intent.EXTRA_TEXT)
-                    ?.let { sharedContent ->
-                        intent.removeExtra(Intent.EXTRA_TEXT)
-                        matchUrlFromSharedText(sharedContent)
-                            .let { matchedUrl ->
-                                if (sharedUrl != matchedUrl) {
-                                    sharedUrl = matchedUrl
-                                    downloadViewModel.updateUrl(sharedUrl, true)
-                                }
-                            }
-                    }
-            }
+        }.getOrNull() ?: return
+        if (DownloadPolicy.accepts(url)) {
+            downloadViewModel.updateUrl(url)
+        } else {
+            Toast.makeText(this, R.string.unsupported_download_url, Toast.LENGTH_SHORT).show()
         }
-
     }
-
-    companion object {
-        private const val TAG = "MainActivity"
-        private var sharedUrl = ""
-
-    }
-
 }
-
-
-
-
-

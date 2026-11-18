@@ -1,4 +1,11 @@
 <resources>
+    <string name="download_notice_title">Before downloading</string>
+    <string name="download_notice_body">Download only content you own, have a license to keep, or are otherwise authorized to save. You are responsible for complying with the source platform’s terms and applicable copyright law.</string>
+    <string name="download_notice_confirm">I acknowledge</string>
+    <string name="download_notice_exit">Exit</string>
+    <string name="download_notice_save_failed">The acknowledgment could not be saved. Try again.</string>
+    <string name="unsupported_download_url">Enter an HTTPS link from a supported site.</string>
+    <string name="download_commands_disabled">Custom commands are disabled.</string>
     <string name="engine_update_title">Update yt-dlp</string>
     <string name="engine_starting">Starting the bundled downloader…</string>
     <string name="engine_update_description">Install a newer signed release of this app to update yt-dlp. Each release includes a verified copy of the engine.</string>

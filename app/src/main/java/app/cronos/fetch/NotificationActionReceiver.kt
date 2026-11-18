@@ -4,7 +4,6 @@ import android.content.BroadcastReceiver
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
-import android.util.Log
 import app.cronos.fetch.App.Companion.context
 import app.cronos.fetch.util.NotificationUtil
 import app.cronos.fetch.util.ProcessKeys
@@ -30,7 +29,7 @@ class NotificationActionReceiver : BroadcastReceiver() {
         if (intent == null) return
         val notificationId = intent.getIntExtra(NOTIFICATION_ID_KEY, 0)
         val action = intent.getIntExtra(ACTION_KEY, ACTION_CANCEL_TASK)
-        Log.d(TAG, "onReceive: $action")
+
         when (action) {
             ACTION_CANCEL_TASK -> {
                 val taskId = intent.getStringExtra(TASK_ID_KEY)
@@ -51,7 +50,7 @@ class NotificationActionReceiver : BroadcastReceiver() {
         val result = YoutubeDL.getInstance().destroyProcessById(taskId)
         NotificationUtil.cancelNotification(notificationId)
         if (result) {
-            Log.d(TAG, "Task (id:$taskId) was killed.")
+
             Downloader.onProcessCanceled(taskId)
 
         }
@@ -59,7 +58,7 @@ class NotificationActionReceiver : BroadcastReceiver() {
 
     private fun copyErrorReport(error: String, notificationId: Int) {
         App.clipboard.setPrimaryClip(
-            ClipData.newPlainText(null, error)
+            ClipData.newPlainText(null, app.cronos.fetch.util.SafeDiagnostics.redact(error))
         )
         context.let { ToastUtil.makeToastSuspend(it.getString(R.string.error_copied)) }
         NotificationUtil.cancelNotification(notificationId)

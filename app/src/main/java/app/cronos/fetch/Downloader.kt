@@ -1,7 +1,6 @@
 package app.cronos.fetch
 
 import android.app.PendingIntent
-import android.util.Log
 import androidx.annotation.CheckResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateMapOf
@@ -15,6 +14,7 @@ import app.cronos.fetch.App.Companion.stopService
 import app.cronos.fetch.database.objects.CommandTemplate
 import app.cronos.fetch.util.COMMAND_DIRECTORY
 import app.cronos.fetch.util.DownloadUtil
+import app.cronos.fetch.util.SafeDiagnostics
 import app.cronos.fetch.util.ProcessKeys
 import app.cronos.fetch.util.Entries
 import app.cronos.fetch.util.FileUtil
@@ -120,7 +120,7 @@ object Downloader {
 
         fun onRestart() {
             applicationScope.launch(Dispatchers.IO) {
-                DownloadUtil.executeCommandInBackground(url, template)
+                DownloadUtil.reportCommandsDisabled()
             }
         }
 
@@ -160,7 +160,6 @@ object Downloader {
     private val mutablePlaylistResult = MutableStateFlow(PlaylistResult())
     private val mutableErrorState: MutableStateFlow<ErrorState> = MutableStateFlow(ErrorState.None)
     private val mutableProcessCount = MutableStateFlow(0)
-    private val mutableQuickDownloadCount = MutableStateFlow(0)
 
     val mutableTaskList = mutableStateMapOf<String, CustomCommandTask>()
 
@@ -178,8 +177,6 @@ object Downloader {
                     is State.Idle -> false
                     else -> true
                 }
-            }.combine(mutableQuickDownloadCount) { isRunning, cnt ->
-                if (!isRunning) cnt > 0 else true
             }.collect {
                 if (it) startService()
                 else stopService()
@@ -318,74 +315,6 @@ object Downloader {
     fun updatePlaylistResult(playlistResult: PlaylistResult = PlaylistResult()) =
         mutablePlaylistResult.update { playlistResult }
 
-    fun quickDownload(
-        url: String,
-        downloadPreferences: DownloadUtil.DownloadPreferences = DownloadUtil.DownloadPreferences()
-    ) {
-        applicationScope.launch(Dispatchers.IO) {
-            mutableQuickDownloadCount.update { it + 1 }
-            DownloadUtil.fetchVideoInfoFromUrl(
-                url = url,
-                preferences = downloadPreferences
-            )
-                .onFailure {
-                    manageDownloadError(
-                        th = it,
-                        url = url,
-                        title = url,
-                        isFetchingInfo = true,
-                        isTaskAborted = true
-                    )
-                }
-                .onSuccess { videoInfo ->
-                    val taskId = ProcessKeys.from(videoInfo.id + downloadPreferences.hashCode())
-                    val notificationId = taskId.toNotificationId()
-                    ToastUtil.makeToastSuspend(
-                        context.getString(R.string.download_start_msg)
-                            .format(videoInfo.title)
-                    )
-                    DownloadUtil.downloadVideo(
-                        videoInfo = videoInfo,
-                        downloadPreferences = downloadPreferences,
-                        taskId = taskId
-                    ) { progress, _, line ->
-                        NotificationUtil.notifyProgress(
-                            notificationId = notificationId,
-                            progress = progress.toInt(),
-                            text = line,
-                            title = videoInfo.title,
-                            taskId = taskId
-                        )
-                    }.onFailure {
-                        NotificationUtil.cancelNotification(notificationId)
-                        if (it is YoutubeDL.CanceledException) return@onFailure
-                        NotificationUtil.makeErrorReportNotification(
-                            title = videoInfo.title, notificationId = notificationId,
-                            error = it.message.toString()
-                        )
-                    }.onSuccess {
-                        val text =
-                            context.getString(if (it.isEmpty()) R.string.status_completed else R.string.download_finish_notification)
-
-                        FileUtil.createIntentForOpeningFile(it.firstOrNull()).run {
-                            NotificationUtil.finishNotification(
-                                notificationId,
-                                title = videoInfo.title,
-                                text = text,
-                                intent = if (this != null) PendingIntent.getActivity(
-                                    context,
-                                    0,
-                                    this,
-                                    PendingIntent.FLAG_IMMUTABLE
-                                ) else null
-                            )
-                        }
-                    }
-                }
-            mutableQuickDownloadCount.update { it - 1 }
-        }
-    }
-
     fun getInfoAndDownload(
         url: String,
         downloadPreferences: DownloadUtil.DownloadPreferences = DownloadUtil.DownloadPreferences()
@@ -399,7 +328,6 @@ object Downloader {
                 .onFailure {
                     manageDownloadError(
                         th = it,
-                        url = url,
                         isFetchingInfo = true,
                         isTaskAborted = true
                     )
@@ -491,7 +419,6 @@ object Downloader {
         preferences: DownloadUtil.DownloadPreferences = DownloadUtil.DownloadPreferences()
     ): Result<List<String>> {
 
-        Log.d(TAG, preferences.subtitleLanguage)
         mutableTaskState.update { videoInfo.toTask(preferencesHash = preferences.hashCode()) }
 
         val isDownloadingPlaylist = downloaderState.value is State.DownloadingPlaylist
@@ -499,8 +426,6 @@ object Downloader {
             updateState(State.DownloadingVideo)
         val taskId = ProcessKeys.from(videoInfo.id + preferences.hashCode())
         val notificationId = taskId.toNotificationId()
-        Log.d(TAG, "downloadVideo: id=${videoInfo.id} " + videoInfo.title)
-        Log.d(TAG, "notificationId: $notificationId")
 
 //        TextUtil.makeToastSuspend(
 //            context.getString(R.string.download_start_msg).format(videoInfo.title)
@@ -515,22 +440,21 @@ object Downloader {
             playlistItem = playlistIndex,
             downloadPreferences = preferences,
             taskId = ProcessKeys.from(videoInfo.id + preferences.hashCode())
-        ) { progress, _, line ->
-            Log.d(TAG, line)
+        ) { progress, _, _ ->
+            val progressLabel = if (progress in 0f..100f) "${progress.toInt()}%" else ""
+
             mutableTaskState.update {
-                it.copy(progress = progress, progressText = line)
+                it.copy(progress = progress, progressText = progressLabel)
             }
             NotificationUtil.notifyProgress(
                 notificationId = notificationId,
                 progress = progress.toInt(),
-                text = line,
+                text = progressLabel,
                 title = videoInfo.title
             )
         }.onFailure {
             manageDownloadError(
                 th = it,
-                url = videoInfo.originalUrl,
-                title = videoInfo.title,
                 isFetchingInfo = false,
                 notificationId = notificationId,
                 isTaskAborted = !isDownloadingPlaylist
@@ -582,7 +506,6 @@ object Downloader {
                 val playlistIndex = indexList[i]
                 val playlistEntry = playlistItemList.getOrNull(i)
 
-                Log.d(TAG, playlistEntry?.title.toString())
 
                 val title = playlistEntry?.title
 
@@ -602,8 +525,6 @@ object Downloader {
                         ).onFailure { th ->
                             manageDownloadError(
                                 th = th,
-                                url = it.originalUrl,
-                                title = it.title,
                                 isFetchingInfo = false,
                                 isTaskAborted = false
                             )
@@ -611,8 +532,6 @@ object Downloader {
                 }.onFailure { th ->
                     manageDownloadError(
                         th = th,
-                        url = playlistEntry?.url,
-                        title = title,
                         isFetchingInfo = true,
                         isTaskAborted = false
                     )
@@ -637,24 +556,22 @@ object Downloader {
      */
     fun manageDownloadError(
         th: Throwable,
-        url: String?,
-        title: String? = null,
         isFetchingInfo: Boolean,
         isTaskAborted: Boolean = true,
         notificationId: Int? = null,
     ) {
         if (th is YoutubeDL.CanceledException) return
-        th.printStackTrace()
         val resId =
             if (isFetchingInfo) R.string.fetch_info_error_msg else R.string.download_error_msg
         ToastUtil.makeToastSuspend(context.getString(resId))
 
-        val notificationTitle = title ?: url
+        val notificationTitle = context.getString(resId)
+        val report = SafeDiagnostics.error(th)
 
         if (isFetchingInfo) {
-            fetchInfoError(url = url.toString(), errorReport = th.message.toString())
+            fetchInfoError(url = "", errorReport = report)
         } else {
-            downloadError(url = url.toString(), errorReport = th.message.toString())
+            downloadError(url = "", errorReport = report)
         }
 
         notificationId?.let {
@@ -681,13 +598,6 @@ object Downloader {
             NotificationUtil.cancelNotification(this.toNotificationId())
         }
     }
-
-    fun executeCommandWithUrl(url: String) =
-        applicationScope.launch(Dispatchers.IO) {
-            DownloadUtil.executeCommandInBackground(
-                url
-            )
-        }
 
     fun openDownloadResult() {
         if (taskState.value.progress == 100f) FileUtil.openFileFromResult(downloadResultTemp)

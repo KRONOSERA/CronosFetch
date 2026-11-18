@@ -46,7 +46,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,7 +54,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.cronos.fetch.R
 import app.cronos.fetch.ui.common.booleanState
 import app.cronos.fetch.ui.common.intState
@@ -78,22 +76,17 @@ import app.cronos.fetch.ui.page.settings.format.AudioQuickSettingsDialog
 import app.cronos.fetch.ui.page.settings.format.FormatSortingDialog
 import app.cronos.fetch.ui.page.settings.format.VideoFormatDialog
 import app.cronos.fetch.ui.page.settings.format.VideoQualityDialog
-import app.cronos.fetch.ui.page.settings.network.CookiesQuickSettingsDialog
 import app.cronos.fetch.util.AUDIO_CONVERSION_FORMAT
 import app.cronos.fetch.util.AUDIO_CONVERT
 import app.cronos.fetch.util.CONVERT_M4A
 import app.cronos.fetch.util.CONVERT_MP3
-import app.cronos.fetch.util.COOKIES
 import app.cronos.fetch.util.CUSTOM_COMMAND
 import app.cronos.fetch.util.DOWNLOAD_TYPE_INITIALIZATION
-import app.cronos.fetch.util.DatabaseUtil
 import app.cronos.fetch.util.DownloadUtil
 import app.cronos.fetch.util.DownloadUtil.toFormatSorter
 import app.cronos.fetch.util.EXTRACT_AUDIO
 import app.cronos.fetch.util.FORMAT_SELECTION
 import app.cronos.fetch.util.FORMAT_SORTING
-import app.cronos.fetch.util.FileUtil
-import app.cronos.fetch.util.FileUtil.getCookiesFile
 import app.cronos.fetch.util.PLAYLIST
 import app.cronos.fetch.util.PreferenceStrings
 import app.cronos.fetch.util.PreferenceUtil
@@ -110,9 +103,7 @@ import app.cronos.fetch.util.THUMBNAIL
 import app.cronos.fetch.util.USE_PREVIOUS_SELECTION
 import app.cronos.fetch.util.VIDEO_FORMAT
 import app.cronos.fetch.util.VIDEO_QUALITY
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 
 private enum class DownloadType {
@@ -127,7 +118,6 @@ fun DownloadSettingDialog(
     useDialog: Boolean = false,
     showDialog: Boolean = false,
     isQuickDownload: Boolean = false,
-    onNavigateToCookieGeneratorPage: (String) -> Unit = {},
     onDownloadConfirm: () -> Unit,
     onDismissRequest: () -> Unit,
 ) {
@@ -139,7 +129,6 @@ fun DownloadSettingDialog(
     var formatSelection by FORMAT_SELECTION.booleanState
     var videoFormatPreference by VIDEO_FORMAT.intState
     var videoQuality by VIDEO_QUALITY.intState
-    var cookies by COOKIES.booleanState
     var formatSorting by FORMAT_SORTING.booleanState
 
     var type by remember(showDialog) {
@@ -175,9 +164,7 @@ fun DownloadSettingDialog(
     var showTemplateCreatorDialog by remember { mutableStateOf(false) }
     var showTemplateEditorDialog by remember { mutableStateOf(false) }
 
-    var showCookiesDialog by rememberSaveable { mutableStateOf(false) }
 
-    val cookiesProfiles by DatabaseUtil.getCookiesFlow().collectAsStateWithLifecycle(emptyList())
 
     val template by remember(
         showTemplateCreatorDialog,
@@ -189,14 +176,6 @@ fun DownloadSettingDialog(
 
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
-
-    LaunchedEffect(showCookiesDialog) {
-        withContext(Dispatchers.IO) {
-            DownloadUtil.getCookiesContentFromDatabase().getOrNull()?.let {
-                FileUtil.writeContentToFile(it, context.getCookiesFile())
-            }
-        }
-    }
 
     LaunchedEffect(showDialog) {
         if (showDialog) {
@@ -259,8 +238,7 @@ fun DownloadSettingDialog(
                         selected = type == DownloadType.Command,
                         position = SegmentedButtonValues.END
                     ) {
-                        type = DownloadType.Command
-                        updatePreferences()
+                        app.cronos.fetch.util.DownloadUtil.reportCommandsDisabled()
                     }
                 }
             }
@@ -406,20 +384,6 @@ fun DownloadSettingDialog(
             )
 
             Row(modifier = Modifier.horizontalScroll(rememberScrollState())) {
-                if (cookiesProfiles.isNotEmpty()) {
-                    VideoFilterChip(
-                        selected = cookies,
-                        onClick = {
-                            if (isQuickDownload) {
-                                cookies = !cookies
-                                COOKIES.updateBoolean(cookies)
-                            } else {
-                                showCookiesDialog = true
-                            }
-                        },
-                        label = stringResource(id = R.string.cookies)
-                    )
-                }
                 if (sortingFields.isNotEmpty()) {
                     FilterChip(
                         modifier = Modifier.padding(horizontal = 4.dp),
@@ -622,21 +586,6 @@ fun DownloadSettingDialog(
         CommandTemplateDialog(
             commandTemplate = template,
             onDismissRequest = { showTemplateEditorDialog = false }
-        )
-    }
-    if (showCookiesDialog && cookiesProfiles.isNotEmpty()) {
-        CookiesQuickSettingsDialog(
-            onDismissRequest = { showCookiesDialog = false },
-            onConfirm = {},
-            cookieProfiles = cookiesProfiles,
-            onCookieProfileClicked = {
-                onNavigateToCookieGeneratorPage(it.url)
-            },
-            isCookiesEnabled = cookies,
-            onCookiesToggled = {
-                cookies = it
-                COOKIES.updateBoolean(cookies)
-            }
         )
     }
     if (showAudioConversionDialog) {

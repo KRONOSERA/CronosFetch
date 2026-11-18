@@ -1,6 +1,5 @@
 package app.cronos.fetch.ui.page
 
-import android.webkit.CookieManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -46,10 +45,7 @@ import app.cronos.fetch.ui.page.settings.format.DownloadFormatPreferences
 import app.cronos.fetch.ui.page.settings.format.SubtitlePreference
 import app.cronos.fetch.ui.page.settings.general.GeneralDownloadPreferences
 import app.cronos.fetch.ui.page.settings.interaction.InteractionPreferencePage
-import app.cronos.fetch.ui.page.settings.network.CookieProfilePage
-import app.cronos.fetch.ui.page.settings.network.CookiesViewModel
 import app.cronos.fetch.ui.page.settings.network.NetworkPreferences
-import app.cronos.fetch.ui.page.settings.network.WebViewPage
 import app.cronos.fetch.ui.page.videolist.VideoListPage
 import app.cronos.fetch.util.PreferenceUtil.getInt
 
@@ -58,7 +54,6 @@ private const val TAG = "HomeEntry"
 @Composable
 fun HomeEntry(
     downloadViewModel: DownloadViewModel,
-    cookiesViewModel: CookiesViewModel,
     isUrlShared: Boolean
 ) {
     val navController = rememberNavController()
@@ -105,10 +100,6 @@ fun HomeEntry(
                     navigateToPlaylistPage = { navController.navigate(Route.PLAYLIST) },
                     navigateToFormatPage = { navController.navigate(Route.FORMAT_SELECTION) },
                     onNavigateToTaskList = { navController.navigate(Route.TASK_LIST) },
-                    onNavigateToCookieGeneratorPage = {
-                        cookiesViewModel.updateUrl(it)
-                        navController.navigate(Route.COOKIE_GENERATOR_WEBVIEW)
-                    },
                     downloadViewModel = downloadViewModel
                 )
             }
@@ -133,7 +124,6 @@ fun HomeEntry(
             slideInVerticallyComposable(Route.PLAYLIST) { PlaylistSelectionPage { onNavigateBack() } }
             slideInVerticallyComposable(Route.FORMAT_SELECTION) { FormatPage(downloadViewModel) { onNavigateBack() } }
             settingsGraph(
-                cookiesViewModel = cookiesViewModel,
                 onNavigateBack = onNavigateBack,
                 onNavigateTo = { route ->
                     navController.navigate(route = route) {
@@ -153,7 +143,6 @@ fun HomeEntry(
 }
 
 fun NavGraphBuilder.settingsGraph(
-    cookiesViewModel: CookiesViewModel,
     onNavigateBack: () -> Unit,
     onNavigateTo: (route: String) -> Unit
 ) {
@@ -210,23 +199,7 @@ fun NavGraphBuilder.settingsGraph(
         }
         animatedComposable(Route.DARK_THEME) { DarkThemePreferences { onNavigateBack() } }
         animatedComposable(Route.NETWORK_PREFERENCES) {
-            NetworkPreferences(navigateToCookieProfilePage = {
-                onNavigateTo(Route.COOKIE_PROFILE)
-            }) { onNavigateBack() }
-        }
-        animatedComposable(Route.COOKIE_PROFILE) {
-            CookieProfilePage(
-                cookiesViewModel = cookiesViewModel,
-                navigateToCookieGeneratorPage = { onNavigateTo(Route.COOKIE_GENERATOR_WEBVIEW) },
-            ) { onNavigateBack() }
-        }
-        animatedComposable(
-            Route.COOKIE_GENERATOR_WEBVIEW
-        ) {
-            WebViewPage(cookiesViewModel) {
-                onNavigateBack()
-                CookieManager.getInstance().flush()
-            }
+            NetworkPreferences(onNavigateBack = onNavigateBack)
         }
     }
 }

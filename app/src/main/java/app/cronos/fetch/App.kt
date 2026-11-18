@@ -18,12 +18,11 @@ import com.google.android.material.color.DynamicColors
 import app.cronos.fetch.ui.page.settings.directory.Directory
 import app.cronos.fetch.util.AUDIO_DIRECTORY
 import app.cronos.fetch.util.BundledEngine
+import app.cronos.fetch.util.SafeDiagnostics
 import app.cronos.fetch.util.EngineReady
 import app.cronos.fetch.util.COMMAND_DIRECTORY
-import app.cronos.fetch.util.DownloadUtil
 import app.cronos.fetch.util.FileUtil
 import app.cronos.fetch.util.FileUtil.createEmptyFile
-import app.cronos.fetch.util.FileUtil.getCookiesFile
 import app.cronos.fetch.util.FileUtil.getExternalDownloadDirectory
 import app.cronos.fetch.util.FileUtil.getExternalPrivateDownloadDirectory
 import app.cronos.fetch.util.NotificationUtil
@@ -67,9 +66,6 @@ class App : Application() {
                 FFmpeg.init(this@App)
                 Aria2c.init(this@App)
                 EngineReady.complete()
-                DownloadUtil.getCookiesContentFromDatabase().getOrNull()?.let {
-                    FileUtil.writeContentToFile(it, getCookiesFile())
-                }
             } catch (th: Throwable) {
                 EngineReady.complete(th)
                 withContext(Dispatchers.Main) {
@@ -95,12 +91,11 @@ class App : Application() {
     }
 
     private fun startCrashReportActivity(th: Throwable) {
-        th.printStackTrace()
         startActivity(Intent(
             this, CrashReportActivity::class.java
         ).setAction("$packageName.error_report").apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK
-            putExtra("error_report", getVersionReport() + "\n" + th.stackTraceToString())
+            putExtra("error_report", getVersionReport() + "\n" + SafeDiagnostics.error(th))
         })
     }
 
@@ -139,7 +134,7 @@ class App : Application() {
                     unbindService(connection)
                 }
             } catch (e: Exception) {
-                e.printStackTrace()
+                SafeDiagnostics.report(e)
             }
         }
 

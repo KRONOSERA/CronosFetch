@@ -5,7 +5,6 @@ package app.cronos.fetch.ui.page.download
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import app.cronos.fetch.App.Companion.applicationScope
 import app.cronos.fetch.App.Companion.context
 import app.cronos.fetch.Downloader
 import app.cronos.fetch.Downloader.State
@@ -14,6 +13,7 @@ import app.cronos.fetch.Downloader.updatePlaylistResult
 import app.cronos.fetch.R
 import app.cronos.fetch.util.CUSTOM_COMMAND
 import app.cronos.fetch.util.DownloadUtil
+import app.cronos.fetch.util.DownloadPolicy
 import app.cronos.fetch.util.FORMAT_SELECTION
 import app.cronos.fetch.util.PLAYLIST
 import app.cronos.fetch.util.PlaylistResult
@@ -58,13 +58,17 @@ class DownloadViewModel @Inject constructor() : ViewModel() {
         val url = viewStateFlow.value.url
         Downloader.clearErrorState()
         if (CUSTOM_COMMAND.getBoolean()) {
-            applicationScope.launch(Dispatchers.IO) { DownloadUtil.executeCommandInBackground(url) }
+            DownloadUtil.reportCommandsDisabled()
             return
         }
         if (!Downloader.isDownloaderAvailable())
             return
         if (url.isBlank()) {
             ToastUtil.makeToast(context.getString(R.string.url_empty))
+            return
+        }
+        if (!DownloadPolicy.accepts(url)) {
+            ToastUtil.makeToast(context.getString(R.string.unsupported_download_url))
             return
         }
         if (PLAYLIST.getBoolean()) {
@@ -86,7 +90,7 @@ class DownloadViewModel @Inject constructor() : ViewModel() {
         DownloadUtil.fetchVideoInfoFromUrl(url = url).onSuccess {
             showFormatSelectionPageOrDownload(it)
         }.onFailure {
-            manageDownloadError(th = it, url = url, isFetchingInfo = true, isTaskAborted = true)
+            manageDownloadError(th = it, isFetchingInfo = true, isTaskAborted = true)
         }
         Downloader.updateState(State.Idle)
     }
@@ -116,7 +120,6 @@ class DownloadViewModel @Inject constructor() : ViewModel() {
             }.onFailure {
                 manageDownloadError(
                     th = it,
-                    url = url,
                     isFetchingInfo = true,
                     isTaskAborted = true
                 )

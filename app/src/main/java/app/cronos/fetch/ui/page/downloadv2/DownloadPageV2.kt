@@ -402,7 +402,7 @@ fun ErrorMessage(
         .run {
             if (errorReport.isNotEmpty()) {
                 clip(MaterialTheme.shapes.large).clickable {
-                    clipboardManager.setText(AnnotatedString(App.getVersionReport() + "\nURL: $url\n$errorReport"))
+                    clipboardManager.setText(AnnotatedString(App.getVersionReport() + "\n${app.cronos.fetch.util.SafeDiagnostics.redact(errorReport)}"))
                     ToastUtil.makeToastSuspend(context.getString(R.string.error_copied))
                 }
             } else this

@@ -121,7 +121,7 @@ object DatabaseUtil {
                 backup = backup,
                 types = setOf(BackupType.CommandTemplate, BackupType.CommandShortcut)
             )
-        }.onFailure { it.printStackTrace() }
+        }.onFailure { app.cronos.fetch.util.SafeDiagnostics.report(it) }
         return 0
     }
 

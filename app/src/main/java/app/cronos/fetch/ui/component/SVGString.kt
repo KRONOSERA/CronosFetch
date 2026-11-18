@@ -1,6 +1,5 @@
 package app.cronos.fetch.ui.component
 
-import android.util.Log
 import androidx.annotation.CheckResult
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
@@ -15,7 +14,7 @@ fun String.parseDynamicColor(
 ): String =
     replace("fill=\"(.+?)\"".toRegex()) {
         val value = it.groupValues[1]
-        Log.i(TAG, "parseDynamicColor: $value")
+
         if (value.startsWith("#")) return@replace it.value
         runCatching {
             val (scheme, tone) = value.split("(?<=\\d)(?=\\D)|(?=\\d)(?<=\\D)".toRegex())

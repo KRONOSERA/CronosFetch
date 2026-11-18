@@ -217,7 +217,7 @@ fun TaskListPage(onNavigateBack: () -> Unit, onNavigateToDetail: (Int) -> Unit) 
                         FilledButtonWithIcon(
                             onClick = {
                                 view.slightHapticFeedback()
-                                Downloader.executeCommandWithUrl(url)
+                                app.cronos.fetch.util.DownloadUtil.reportCommandsDisabled()
                                 onDismissRequest()
                             },
                             icon = Icons.Outlined.DownloadDone,

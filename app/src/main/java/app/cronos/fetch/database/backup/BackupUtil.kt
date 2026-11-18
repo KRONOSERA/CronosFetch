@@ -1,7 +1,6 @@
 package app.cronos.fetch.database.backup
 
 import android.content.Context
-import android.text.format.DateFormat
 import app.cronos.fetch.App
 import app.cronos.fetch.R
 import app.cronos.fetch.database.objects.CommandTemplate

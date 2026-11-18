@@ -5,13 +5,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Bolt
-import androidx.compose.material.icons.outlined.Cookie
 import androidx.compose.material.icons.outlined.OfflineBolt
 import androidx.compose.material.icons.outlined.SettingsEthernet
 import androidx.compose.material.icons.outlined.SignalCellular4Bar
 import androidx.compose.material.icons.outlined.SignalCellularConnectedNoInternet4Bar
 import androidx.compose.material.icons.outlined.Speed
-import androidx.compose.material.icons.outlined.VpnKey
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -36,10 +34,8 @@ import app.cronos.fetch.ui.component.PreferenceSwitch
 import app.cronos.fetch.ui.component.PreferenceSwitchWithDivider
 import app.cronos.fetch.util.ARIA2C
 import app.cronos.fetch.util.CELLULAR_DOWNLOAD
-import app.cronos.fetch.util.COOKIES
 import app.cronos.fetch.util.CUSTOM_COMMAND
 import app.cronos.fetch.util.FORCE_IPV4
-import app.cronos.fetch.util.PROXY
 import app.cronos.fetch.util.PreferenceUtil.getValue
 import app.cronos.fetch.util.PreferenceUtil.updateBoolean
 import app.cronos.fetch.util.PreferenceUtil.updateValue
@@ -48,7 +44,6 @@ import app.cronos.fetch.util.RATE_LIMIT
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NetworkPreferences(
-    navigateToCookieProfilePage: () -> Unit = {},
     onNavigateBack: () -> Unit
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(
@@ -58,10 +53,7 @@ fun NetworkPreferences(
 
     var showConcurrentDownloadDialog by remember { mutableStateOf(false) }
     var showRateLimitDialog by remember { mutableStateOf(false) }
-    var showProxyDialog by remember { mutableStateOf(false) }
     var aria2c by remember { mutableStateOf(getValue(ARIA2C)) }
-    var proxy by PROXY.booleanState
-    var isCookiesEnabled by COOKIES.booleanState
     var forceIpv4 by FORCE_IPV4.booleanState
 
     Scaffold(
@@ -151,20 +143,7 @@ fun NetworkPreferences(
                         }
                     )
                 }
-                item {
-                    PreferenceSwitchWithDivider(
-                        title = stringResource(id = R.string.proxy),
-                        description = stringResource(id = R.string.proxy_desc),
-                        icon = Icons.Outlined.VpnKey,
-                        isChecked = proxy,
-                        onChecked = {
-                            proxy = !proxy
-                            PROXY.updateBoolean(proxy)
-                        },
-                        onClick = { showProxyDialog = true },
-                        enabled = !isCustomCommandEnabled
-                    )
-                }
+
                 item {
                     PreferenceItem(
                         title = stringResource(id = R.string.concurrent_download),
@@ -185,12 +164,7 @@ fun NetworkPreferences(
                         FORCE_IPV4.updateBoolean(forceIpv4)
                     }
                 }
-                item {
-                    PreferenceItem(title = stringResource(R.string.cookies),
-                        description = stringResource(R.string.cookies_desc),
-                        icon = Icons.Outlined.Cookie,
-                        onClick = { navigateToCookieProfilePage() })
-                }
+
 
             }
         })
@@ -206,9 +180,5 @@ fun NetworkPreferences(
             showRateLimitDialog = false
         }
     }
-    if (showProxyDialog) {
-        ProxyConfigurationDialog {
-            showProxyDialog = false
-        }
-    }
+
 }
