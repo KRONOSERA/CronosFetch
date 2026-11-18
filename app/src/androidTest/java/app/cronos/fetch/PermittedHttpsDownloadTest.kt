@@ -47,7 +47,10 @@ class PermittedHttpsDownloadTest {
             ))
             val deadline = SystemClock.elapsedRealtime() + 750000L
             while (true) {
-                if (Downloader.errorState.value !is Downloader.ErrorState.None) fail("The permitted download failed; its redacted diagnostic is available in the app")
+                if (Downloader.errorState.value !is Downloader.ErrorState.None) {
+                    val error = Downloader.errorState.value
+                    fail("The permitted download failed (${error.javaClass.simpleName}): " + SafeDiagnostics.redact(error.report))
+                }
                 if (Downloader.taskState.value.progress == 100f && Downloader.downloaderState.value is Downloader.State.Idle) break
                 if (SystemClock.elapsedRealtime() >= deadline) { Downloader.cancelDownload(); fail("The permitted download timed out") }
                 Thread.sleep(200)
