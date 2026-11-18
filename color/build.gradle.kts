@@ -9,6 +9,7 @@ kotlin {
     compilerOptions { allWarningsAsErrors.set(true) }
 }
 android {
+    lint { warningsAsErrors = true }
     compileSdk = 36
     defaultConfig {
         minSdk = 24

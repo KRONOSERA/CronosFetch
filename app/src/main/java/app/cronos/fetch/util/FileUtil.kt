@@ -1,6 +1,7 @@
 package app.cronos.fetch.util
 
 import android.content.ClipData
+import androidx.core.net.toUri
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -34,7 +35,7 @@ object FileUtil {
     private fun createIntentForFile(path: String?): Intent? {
         if (path == null) return null
         val uri = runCatching {
-            val candidate = Uri.parse(path)
+            val candidate = path.toUri()
             if (candidate.scheme == "content") {
                 context.contentResolver.openAssetFileDescriptor(candidate, "r")?.use { candidate }
             } else {
@@ -72,13 +73,13 @@ object FileUtil {
     fun String.getFileSize(): Long = this.run {
         val length = File(this).length()
         if (length == 0L)
-            DocumentFile.fromSingleUri(context, Uri.parse(this))?.length() ?: 0L
+            DocumentFile.fromSingleUri(context, this.toUri())?.length() ?: 0L
         else length
     }
 
     fun String.getFileName(): String {
         if (!startsWith("content://")) return File(this).nameWithoutExtension
-        return DocumentFile.fromSingleUri(context, Uri.parse(this))?.name ?: "video"
+        return DocumentFile.fromSingleUri(context, this.toUri())?.name ?: "video"
     }
 
     fun Context.getConfigFile(id: String): File {

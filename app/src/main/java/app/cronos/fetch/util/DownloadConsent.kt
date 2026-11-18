@@ -1,5 +1,6 @@
 package app.cronos.fetch.util
 
+import android.annotation.SuppressLint
 import android.content.Context
 import app.cronos.fetch.App
 
@@ -16,6 +17,8 @@ object DownloadConsent {
         preferences.getLong("acknowledged_at_millis", 0L),
     )
 
+    // KTX edit returns Unit; this path must check the synchronous commit result.
+    @SuppressLint("UseKtx")
     fun acknowledge(): Boolean {
         if (currentMajor < 0) return false
         val acknowledgedAt = System.currentTimeMillis()

@@ -1,5 +1,6 @@
 package app.cronos.fetch.util
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.net.Uri
 import android.os.Build
@@ -10,6 +11,8 @@ object ScopedSettings {
     private fun preferences(context: Context) =
         context.getSharedPreferences("download_destinations_v1", Context.MODE_PRIVATE)
 
+    // KTX edit returns Unit; this path must check the synchronous commit result.
+    @SuppressLint("UseKtx")
     fun initialize(context: Context) {
         val prefs = preferences(context)
         if (prefs.getInt("schema_version", 0) == 1) return
@@ -34,6 +37,8 @@ object ScopedSettings {
     fun tree(context: Context, audio: Boolean): String =
         preferences(context).getString(if (audio) "audio_tree" else "video_tree", "").orEmpty()
 
+    // KTX edit returns Unit; this path must check the synchronous commit result.
+    @SuppressLint("UseKtx")
     fun selectTree(context: Context, audio: Boolean, uri: Uri?) {
         val value = uri?.toString().orEmpty()
         require(value.isEmpty() || uri?.scheme == "content")

@@ -207,13 +207,11 @@ fun AppearancePreferences(
                     description = LocalDarkTheme.current.getDarkThemeDesc(),
                     onChecked = { PreferenceUtil.modifyDarkThemePreference(if (isDarkTheme) OFF else ON) },
                     onClick = { onNavigateTo(Route.DARK_THEME) })
-                if (Build.VERSION.SDK_INT >= 24) {
                     PreferenceItem(
                         title = stringResource(R.string.language),
                         icon = Icons.Outlined.Language,
                         description = Locale.getDefault().toDisplayName()
                     ) { onNavigateTo(Route.LANGUAGES) }
-                }
             }
         }
     )

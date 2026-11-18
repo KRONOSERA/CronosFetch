@@ -37,9 +37,12 @@ ksp = "2.2.21-2.0.5"
 
 youtubedlAndroid = "0.18.1"
 
+# MMKV 1.3.x is the maintained 32-bit LTS line; 2.x drops 32-bit Android.
+#noinspection GradleDependency
 mmkv = "1.3.17"
 androidSvg = "1.4"
 [libraries]
+android-desugar = { group = "com.android.tools", name = "desugar_jdk_libs", version = "2.1.5" }
 coil-network-okhttp = { group = "io.coil-kt.coil3", name = "coil-network-okhttp", version.ref = "coil" }
 androidx-documentfile = { group = "androidx.documentfile", name = "documentfile", version = "1.1.0" }
 

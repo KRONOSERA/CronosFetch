@@ -1,6 +1,7 @@
 package app.cronos.fetch.util
 
 import android.content.ContentValues
+import androidx.core.net.toUri
 import android.content.Context
 import android.net.Uri
 import android.os.Build
@@ -38,7 +39,7 @@ internal object ScopedDownloads {
         val selectedTree = ScopedSettings.tree(context, audio)
         if (selectedTree.isEmpty() && Build.VERSION.SDK_INT < 29) throw IOException("Choose a download folder in Settings first")
         val tree = if (selectedTree.isEmpty()) null else {
-            DocumentFile.fromTreeUri(context, Uri.parse(selectedTree))?.takeIf { it.isDirectory && it.canWrite() }
+            DocumentFile.fromTreeUri(context, selectedTree.toUri())?.takeIf { it.isDirectory && it.canWrite() }
                 ?: throw IOException("The selected output folder is unavailable")
         }
         val exports = mutableListOf<Export>()

@@ -41,6 +41,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -326,7 +327,7 @@ fun AudioConversionDialog(
     onDismissRequest: () -> Unit,
     onConfirm: () -> Unit = {}
 ) {
-    var audioFormat by remember { mutableStateOf(PreferenceUtil.getAudioConvertFormat()) }
+    var audioFormat by remember { mutableIntStateOf(PreferenceUtil.getAudioConvertFormat()) }
     var convertAudio by AUDIO_CONVERT.booleanState
     SealDialog(
         onDismissRequest = onDismissRequest,

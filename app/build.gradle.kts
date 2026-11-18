@@ -144,6 +144,7 @@ android {
     }
 
     lint {
+        warningsAsErrors = true
         disable.addAll(listOf("MissingTranslation", "ExtraTranslation", "MissingQuantity"))
     }
 
@@ -176,7 +177,7 @@ kotlin {
 }
 
 dependencies {
-    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
+    coreLibraryDesugaring(libs.android.desugar)
 
     implementation(project(":color"))
     implementation(libs.androidx.documentfile)
