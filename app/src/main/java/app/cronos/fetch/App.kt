@@ -64,8 +64,11 @@ class App : Application() {
         if (Build.VERSION.SDK_INT >= 26) NotificationUtil.createNotificationChannel()
 
 
-        Thread.setDefaultUncaughtExceptionHandler { _, e ->
-            startCrashReportActivity(e)
+        val existingHandler = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, failure ->
+            startCrashReportActivity(failure)
+            val redacted = RuntimeException(SafeDiagnostics.error(failure)).apply { stackTrace = emptyArray() }
+            existingHandler?.uncaughtException(thread, redacted)
         }
     }
 
