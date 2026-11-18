@@ -27,7 +27,7 @@ hiltExt = "1.0.0"
 
 junit4 = "4.13.2"
 kotlin = "2.2.21"
-kotlinxCoroutines = "1.7.1"
+kotlinxCoroutines = "1.10.2"
 kotlinxDatetime = "0.4.0"
 kotlinxSerializationJson = "1.6.2"
 okhttp = "5.0.0-alpha.10"
