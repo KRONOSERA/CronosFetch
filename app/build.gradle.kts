@@ -220,6 +220,7 @@ dependencies {
 
     //Coil (For Jetpack Compose)
     implementation(libs.coil.kt.compose)
+    implementation(libs.coil.network.okhttp)
 
     //Serialization
     implementation(libs.kotlinx.serialization.json)

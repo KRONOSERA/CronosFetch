@@ -21,7 +21,7 @@ androidxHiltNavigationCompose = "1.3.0"
 androidxTestExt = "1.3.0"
 
 
-coil = "2.5.0"
+coil = "3.3.0"
 hilt = "2.58"
 hiltExt = "1.0.0"
 
@@ -40,6 +40,7 @@ youtubedlAndroid = "0.18.1"
 mmkv = "1.3.17"
 androidSvg = "1.4"
 [libraries]
+coil-network-okhttp = { group = "io.coil-kt.coil3", name = "coil-network-okhttp", version.ref = "coil" }
 androidx-documentfile = { group = "androidx.documentfile", name = "documentfile", version = "1.1.0" }
 
 
@@ -86,7 +87,7 @@ androidx-test-ext = { group = "androidx.test.ext", name = "junit-ktx", version.r
 androidx-test-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "androidxEspresso" }
 
 
-coil-kt-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coil" }
+coil-kt-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }
 
 hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }
 hilt-compiler = { group = "com.google.dagger", name = "hilt-android-compiler", version.ref = "hilt" }

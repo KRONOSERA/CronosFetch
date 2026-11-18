@@ -26,9 +26,10 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImagePainter
-import coil.imageLoader
-import coil.request.ImageRequest
+import coil3.compose.AsyncImagePainter
+import coil3.imageLoader
+import coil3.request.crossfade
+import coil3.request.ImageRequest
 import com.caverock.androidsvg.SVG
 import app.cronos.fetch.R
 import app.cronos.fetch.ui.component.parseDynamicColor
@@ -118,7 +119,7 @@ fun AsyncImageImpl(
         alpha = alpha,
         colorFilter = colorFilter,
     )
-    else coil.compose.AsyncImage(
+    else coil3.compose.AsyncImage(
         model = ImageRequest.Builder(LocalContext.current).data(model).crossfade(true).build(),
         contentDescription = contentDescription,
         imageLoader = LocalContext.current.imageLoader,
