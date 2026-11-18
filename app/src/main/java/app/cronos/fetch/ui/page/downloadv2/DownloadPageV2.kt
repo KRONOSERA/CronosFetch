@@ -72,6 +72,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import app.cronos.fetch.util.ClipboardAccess
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -396,6 +397,7 @@ fun ErrorMessage(
 ) {
     val clipboardManager = ClipboardAccess
     val context = LocalContext.current
+    val resources = LocalResources.current
     Row(modifier = modifier
         .padding(top = 8.dp)
         .fillMaxWidth()
@@ -403,7 +405,7 @@ fun ErrorMessage(
             if (errorReport.isNotEmpty()) {
                 clip(MaterialTheme.shapes.large).clickable {
                     clipboardManager.setText(AnnotatedString(App.getVersionReport() + "\n${app.cronos.fetch.util.SafeDiagnostics.redact(errorReport)}"))
-                    ToastUtil.makeToastSuspend(context.getString(R.string.error_copied))
+                    ToastUtil.makeToastSuspend(resources.getString(R.string.error_copied))
                 }
             } else this
         }

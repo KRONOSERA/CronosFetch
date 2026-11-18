@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import app.cronos.fetch.util.ClipboardAccess
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
@@ -64,6 +65,7 @@ fun VideoDetailDrawer(
     val uriHandler = LocalUriHandler.current
     val view = LocalView.current
     val context = LocalContext.current
+    val resources = LocalResources.current
     val hapticFeedback = LocalHapticFeedback.current
     BackHandler(sheetState.targetValue == ModalBottomSheetValue.Expanded) {
         onDismissRequest()
@@ -140,6 +142,7 @@ fun VideoDetailDrawerImpl(
 ) {
     val clipboardManager = ClipboardAccess
     val context = LocalContext.current
+    val resources = LocalResources.current
     SealModalBottomSheetM2(sheetState = sheetState,
         horizontalPadding = PaddingValues(horizontal = 20.dp),
         sheetContent = {
@@ -177,7 +180,7 @@ fun VideoDetailDrawerImpl(
                 LongTapTextButton(
                     onClick = {
                         clipboardManager.setText(AnnotatedString(url))
-                        ToastUtil.makeToast(context.getString(R.string.link_copied))
+                        ToastUtil.makeToast(resources.getString(R.string.link_copied))
                     },
                     onClickLabel = stringResource(id = R.string.copy_link),
                     onLongClick = onOpenLink,

@@ -22,6 +22,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import app.cronos.fetch.R
 import app.cronos.fetch.ui.component.BackButton
@@ -35,6 +36,7 @@ import app.cronos.fetch.util.ToastUtil
 @Composable
 fun DownloadDirectoryPreferences(onNavigateBack: () -> Unit) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     var audio by rememberSaveable { mutableStateOf(false) }
     var videoTree by remember { mutableStateOf(ScopedSettings.tree(context, false)) }
     var audioTree by remember { mutableStateOf(ScopedSettings.tree(context, true)) }
@@ -47,7 +49,7 @@ fun DownloadDirectoryPreferences(onNavigateBack: () -> Unit) {
                 ScopedSettings.selectTree(context, audio, uri)
                 videoTree = ScopedSettings.tree(context, false)
                 audioTree = ScopedSettings.tree(context, true)
-            }.onFailure { ToastUtil.makeToast(context.getString(R.string.permission_denied)) }
+            }.onFailure { ToastUtil.makeToast(resources.getString(R.string.permission_denied)) }
         }
     }
     val behavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())

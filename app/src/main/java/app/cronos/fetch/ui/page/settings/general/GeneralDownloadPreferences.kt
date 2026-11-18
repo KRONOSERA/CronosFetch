@@ -47,6 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -100,6 +101,7 @@ fun GeneralDownloadPreferences(
     navigateToTemplate: () -> Unit
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     val hapticFeedback = LocalHapticFeedback.current
 
@@ -127,7 +129,7 @@ fun GeneralDownloadPreferences(
 
     val notificationPermission =
         if (Build.VERSION.SDK_INT >= 33) rememberPermissionState(permission = Manifest.permission.POST_NOTIFICATIONS) { status ->
-            if (!status) ToastUtil.makeToast(context.getString(R.string.permission_denied))
+            if (!status) ToastUtil.makeToast(resources.getString(R.string.permission_denied))
             else isNotificationPermissionGranted = true
         } else null
 
