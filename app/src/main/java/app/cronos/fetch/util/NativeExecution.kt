@@ -47,21 +47,37 @@ internal object NativeChildren {
             File("/proc/$pid/status").readLines().first { it.startsWith("Uid:") }
                 .substringAfter(':').trim().split(Regex("\\s+"))[0].toInt() == Process.myUid()
         }.getOrDefault(false)
-        fun executable(pid: Int): String? = runCatching {
-            val command = File("/proc/$pid/cmdline").readText().substringBefore('\u0000')
-            File(command).canonicalPath
-        }.getOrNull()
+        fun executable(pid: Int): String? {
+            // aria2c and other children can have a relative argv[0]. Resolve the actual
+            // executable first, and retain an absolute-command fallback for restricted procfs.
+            val binary = runCatching { File("/proc/$pid/exe").canonicalPath }.getOrNull()
+            if (binary != null && binary in allowed) return binary
+            return runCatching {
+                val command = File("/proc/$pid/cmdline").readText().substringBefore('\u0000')
+                File(command).takeIf { it.isAbsolute }?.canonicalPath
+            }.getOrNull()
+        }
         fun children(task: File): List<Int> = runCatching {
             File(task, "children").readText().trim().split(' ').mapNotNull { it.toIntOrNull() }
         }.getOrDefault(emptyList())
         val discovered = linkedSetOf<Int>()
         File("/proc/self/task").listFiles().orEmpty().forEach { discovered.addAll(children(it)) }
-        val pending = ArrayDeque(discovered)
-        while (pending.isNotEmpty() && discovered.size < 256) {
-            val pid = pending.removeFirst()
-            if (!owned(pid)) continue
-            File("/proc/$pid/task").listFiles().orEmpty().forEach { task ->
-                children(task).forEach { if (discovered.add(it)) pending.add(it) }
+        // Some Android kernels omit the task/children file. /proc status still exposes
+        // our own UID's processes; retain a strict parent chain before signaling them.
+        val parents = File("/proc").listFiles().orEmpty().mapNotNull { entry ->
+            val pid = entry.name.toIntOrNull() ?: return@mapNotNull null
+            if (!owned(pid)) return@mapNotNull null
+            runCatching {
+                val parent = File(entry, "status").readLines().first { it.startsWith("PPid:") }
+                    .substringAfter(':').trim().toInt()
+                pid to parent
+            }.getOrNull()
+        }.take(256).toMap()
+        repeat(parents.size.coerceAtMost(256)) {
+            parents.forEach { (pid, parent) ->
+                if (pid != Process.myPid() && (parent == Process.myPid() || parent in discovered)) {
+                    discovered.add(pid)
+                }
             }
         }
         discovered.toList().asReversed().forEach { pid ->

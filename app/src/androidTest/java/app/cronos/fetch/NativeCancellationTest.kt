@@ -16,9 +16,10 @@ class NativeCancellationTest {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val packages = File(context.noBackupFilesDir, "${YoutubeDL.baseName}/packages")
         val home = File(packages, "python/usr")
-        val script = "import subprocess,sys,time; child=subprocess.Popen([sys.executable,'-c','import time; time.sleep(300)']); print(child.pid,flush=True); time.sleep(300)"
+        val script = "import os,subprocess,sys,time; child=subprocess.Popen([os.path.basename(sys.executable),'-c','import time; time.sleep(300)']); print(child.pid,flush=True); time.sleep(300)"
         val process = ProcessBuilder(File(context.applicationInfo.nativeLibraryDir, "libpython.so").path, "-c", script)
             .redirectErrorStream(true).apply {
+                environment()["PATH"] = context.applicationInfo.nativeLibraryDir + ":" + System.getenv("PATH").orEmpty()
                 environment()["PYTHONHOME"] = home.path
                 environment()["LD_LIBRARY_PATH"] = File(home, "lib").path
             }.start()
