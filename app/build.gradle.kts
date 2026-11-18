@@ -192,7 +192,6 @@ dependencies {
     implementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(platform(libs.androidx.compose.bom))
     implementation(libs.bundles.androidxCompose)
-    implementation(libs.androidx.compose.material)
     implementation(libs.bundles.accompanist)
 
     //Coil (For Jetpack Compose)

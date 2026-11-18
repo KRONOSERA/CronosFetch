@@ -19,7 +19,8 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.material.ModalBottomSheetValue
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Cancel
@@ -73,7 +74,7 @@ import app.cronos.fetch.ui.component.OutlinedButtonChip
 import app.cronos.fetch.ui.component.OutlinedButtonWithIcon
 import app.cronos.fetch.ui.component.PasteFromClipBoardButton
 import app.cronos.fetch.ui.component.SealDialog
-import app.cronos.fetch.ui.component.SealModalBottomSheetM2
+import app.cronos.fetch.ui.component.SealModalBottomSheet
 import app.cronos.fetch.ui.component.TaskStatus
 import app.cronos.fetch.ui.page.settings.command.CommandTemplateDialog
 import app.cronos.fetch.util.PreferenceUtil
@@ -93,10 +94,7 @@ fun TaskListPage(onNavigateBack: () -> Unit, onNavigateToDetail: (Int) -> Unit) 
 
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     var showBottomSheet by remember { mutableStateOf(false) }
-    val sheetState = androidx.compose.material.rememberModalBottomSheetState(
-        skipHalfExpanded = true,
-        initialValue = ModalBottomSheetValue.Hidden
-    )
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     Scaffold(modifier = Modifier
         .fillMaxSize()
@@ -165,9 +163,10 @@ fun TaskListPage(onNavigateBack: () -> Unit, onNavigateToDetail: (Int) -> Unit) 
         onDismissRequest()
     }
 
-    if (showBottomSheet) SealModalBottomSheetM2(
+    if (showBottomSheet) SealModalBottomSheet(
         sheetState = sheetState,
-        sheetContent = {
+        onDismissRequest = onDismissRequest,
+        content = {
             val clipboardManager = ClipboardAccess
 
             var showTemplateSelectionDialog by remember { mutableStateOf(false) }
@@ -183,7 +182,7 @@ fun TaskListPage(onNavigateBack: () -> Unit, onNavigateToDetail: (Int) -> Unit) 
             var url by remember { mutableStateOf("") }
 
             LaunchedEffect(sheetState.targetValue) {
-                if (sheetState.targetValue == ModalBottomSheetValue.Expanded) url =
+                if (sheetState.targetValue == SheetValue.Expanded) url =
                     matchUrlFromString(clipboardManager.getText()?.text.toString(), true)
 
             }

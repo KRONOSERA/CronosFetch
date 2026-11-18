@@ -18,7 +18,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.ModalBottomSheetValue
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AudioFile
 import androidx.compose.material.icons.outlined.Cancel
@@ -64,7 +63,6 @@ import app.cronos.fetch.ui.component.DrawerSheetSubtitle
 import app.cronos.fetch.ui.component.FilledButtonWithIcon
 import app.cronos.fetch.ui.component.OutlinedButtonWithIcon
 import app.cronos.fetch.ui.component.SealModalBottomSheet
-import app.cronos.fetch.ui.component.SealModalBottomSheetM2
 import app.cronos.fetch.ui.component.SegmentedButtonValues
 import app.cronos.fetch.ui.component.SingleChoiceChip
 import app.cronos.fetch.ui.component.SingleChoiceSegmentedButton
@@ -472,59 +470,15 @@ fun DownloadSettingDialog(
         }
 
         if (!useDialog) {
-            val useMD2BottomSheet = Build.VERSION.SDK_INT < 30
-            if (useMD2BottomSheet) {
-                val sheetState = androidx.compose.material.rememberModalBottomSheetState(
-                    initialValue = ModalBottomSheetValue.Hidden,
-                    skipHalfExpanded = true
-                )
-
-                BackHandler(sheetState.targetValue == ModalBottomSheetValue.Expanded) {
-                    scope.launch {
-                        sheetState.hide()
-                    }
-                }
-
-                LaunchedEffect(Unit) {
-                    sheetState.show()
-                }
-
-                LaunchedEffect(sheetState.isVisible) {
-                    if (sheetState.targetValue == ModalBottomSheetValue.Hidden) {
-                        onDismissRequest()
-                    }
-                }
-
-                SealModalBottomSheetM2(
-                    sheetState = sheetState,
-                    horizontalPadding = PaddingValues(horizontal = 20.dp),
-                    sheetContent = {
-                        SheetContent(onDismissRequest = {
-                            scope.launch {
-                                sheetState.hide()
-                            }
-                        })
-                    }
-                )
-            } else {
-                val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-                val onSheetDismiss: () -> Unit =
-                    {
-                        scope.launch {
-                            sheetState.hide()
-                        }.invokeOnCompletion { onDismissRequest() }
-                    }
-
-
-                SealModalBottomSheet(
-                    sheetState = sheetState,
-                    horizontalPadding = PaddingValues(horizontal = 20.dp),
-                    onDismissRequest = onDismissRequest,
-                    content = {
-                        SheetContent(onDismissRequest = onSheetDismiss)
-                    }
-                )
+            val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+            val dismiss: () -> Unit = {
+                scope.launch { sheetState.hide() }.invokeOnCompletion { onDismissRequest() }
             }
+            SealModalBottomSheet(
+                sheetState = sheetState,
+                horizontalPadding = PaddingValues(horizontal = 20.dp),
+                onDismissRequest = onDismissRequest,
+            ) { SheetContent(onDismissRequest = dismiss) }
         } else {
             AlertDialog(onDismissRequest = onDismissRequest, confirmButton = {
                 TextButton(onClick = downloadButtonCallback) {

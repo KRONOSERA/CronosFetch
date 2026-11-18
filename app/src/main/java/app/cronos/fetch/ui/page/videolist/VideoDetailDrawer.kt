@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalMaterialApi::class)
+@file:OptIn(ExperimentalMaterial3Api::class)
 
 package app.cronos.fetch.ui.page.videolist
 
@@ -14,16 +14,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material.ExperimentalMaterialApi
-import androidx.compose.material.ModalBottomSheetState
-import androidx.compose.material.ModalBottomSheetValue
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.SheetState
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.SheetValue
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -49,14 +49,14 @@ import app.cronos.fetch.ui.common.HapticFeedback.slightHapticFeedback
 import app.cronos.fetch.ui.component.FilledTonalButtonWithIcon
 import app.cronos.fetch.ui.component.LongTapTextButton
 import app.cronos.fetch.ui.component.OutlinedButtonWithIcon
-import app.cronos.fetch.ui.component.SealModalBottomSheetM2
+import app.cronos.fetch.ui.component.SealModalBottomSheet
 import app.cronos.fetch.ui.theme.SealTheme
 import app.cronos.fetch.util.FileUtil
 import app.cronos.fetch.util.ToastUtil
 
 @Composable
 fun VideoDetailDrawer(
-    sheetState: ModalBottomSheetState,
+    sheetState: SheetState,
     info: DownloadedVideoInfo,
     isFileAvailable: Boolean = true,
     onDismissRequest: () -> Unit = {},
@@ -67,7 +67,7 @@ fun VideoDetailDrawer(
     val context = LocalContext.current
     val resources = LocalResources.current
     val hapticFeedback = LocalHapticFeedback.current
-    BackHandler(sheetState.targetValue == ModalBottomSheetValue.Expanded) {
+    BackHandler(sheetState.targetValue == SheetValue.Expanded) {
         onDismissRequest()
     }
 
@@ -119,7 +119,7 @@ fun VideoDetailDrawer(
 private fun DrawerPreview() {
     SealTheme {
         VideoDetailDrawerImpl(
-            sheetState = ModalBottomSheetState(ModalBottomSheetValue.Expanded, density = LocalDensity.current),
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
             onReDownload = {}
         )
     }
@@ -129,7 +129,7 @@ private fun DrawerPreview() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun VideoDetailDrawerImpl(
-    sheetState: ModalBottomSheetState = ModalBottomSheetState(ModalBottomSheetValue.Hidden, density = LocalDensity.current),
+    sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     title: String = stringResource(id = R.string.video_title_sample_text),
     author: String = stringResource(id = R.string.video_creator_sample_text),
     url: String = "https://www.example.com",
@@ -143,9 +143,10 @@ fun VideoDetailDrawerImpl(
     val clipboardManager = ClipboardAccess
     val context = LocalContext.current
     val resources = LocalResources.current
-    SealModalBottomSheetM2(sheetState = sheetState,
+    SealModalBottomSheet(sheetState = sheetState,
+        onDismissRequest = onDismissRequest,
         horizontalPadding = PaddingValues(horizontal = 20.dp),
-        sheetContent = {
+        content = {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
