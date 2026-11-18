@@ -3,18 +3,12 @@ package app.cronos.fetch.util
 import android.media.MediaCodecList
 import android.os.Build
 import androidx.annotation.CheckResult
-import app.cronos.fetch.App
-import app.cronos.fetch.App.Companion.audioDownloadDir
 import app.cronos.fetch.App.Companion.context
-import app.cronos.fetch.App.Companion.videoDownloadDir
 import app.cronos.fetch.R
 import app.cronos.fetch.database.objects.DownloadedVideoInfo
 import app.cronos.fetch.util.FileUtil.getArchiveFile
 import app.cronos.fetch.util.FileUtil.getConfigFile
-import app.cronos.fetch.util.FileUtil.getExternalTempDir
 import app.cronos.fetch.util.FileUtil.getFileName
-import app.cronos.fetch.util.FileUtil.getSdcardTempDir
-import app.cronos.fetch.util.FileUtil.moveFilesToSdcard
 import app.cronos.fetch.util.PreferenceUtil.getBoolean
 import app.cronos.fetch.util.PreferenceUtil.getInt
 import app.cronos.fetch.util.PreferenceUtil.getString
@@ -433,7 +427,8 @@ object DownloadUtil {
     ): Result<List<String>> {
         if (videoInfo == null) return Result.failure(Throwable(context.getString(R.string.fetch_info_error_msg)))
 
-        with(downloadPreferences) {
+        try {
+            with(downloadPreferences) {
             val url = playlistUrl.ifEmpty {
                 videoInfo.originalUrl ?: videoInfo.webpageUrl ?: return Result.failure(
                     Throwable(
@@ -443,7 +438,8 @@ object DownloadUtil {
             }
             val request = runCatching { requestFor(url) }
                 .getOrElse { return Result.failure(it) }
-            val pathBuilder = StringBuilder()
+            val staging = ScopedDownloads.taskDirectory(context)
+            val pathBuilder = StringBuilder(staging.absolutePath)
             val outputBuilder = StringBuilder()
 
             request.apply {
@@ -460,8 +456,6 @@ object DownloadUtil {
                     val archiveFileContent = archiveFile.readText()
                     if (archiveFileContent.contains("${videoInfo.extractor} ${videoInfo.id}")) {
                         return Result.failure(YoutubeDLException(context.getString(R.string.download_archive_error)))
-                    } else {
-                        useDownloadArchive()
                     }
                 }
 
@@ -472,7 +466,6 @@ object DownloadUtil {
                 if (playlistItem != 0 && downloadPlaylist) {
                     addOption("--playlist-items", playlistItem)
                     if (subdirectoryPlaylistTitle && !videoInfo.playlist.isNullOrEmpty()) {
-                        outputBuilder.append(PLAYLIST_TITLE_SUBDIRECTORY_PREFIX)
                     }
 //                    addOption("--compat-options", "no-youtube-unavailable-videos")
                 } else {
@@ -485,17 +478,11 @@ object DownloadUtil {
                     addOption("--concurrent-fragments", concurrentFragments)
                 }
 
-                if (extractAudio || (videoInfo.vcodec == "none")) {
-                    if (privateDirectory) pathBuilder.append(App.privateDownloadDir)
-                    else pathBuilder.append(audioDownloadDir)
+                if (extractAudio || videoInfo.vcodec == "none") {
                     addOptionsForAudioDownloads(
-                        id = videoInfo.id,
-                        preferences = downloadPreferences,
-                        playlistUrl = playlistUrl
+                        id = videoInfo.id, preferences = downloadPreferences, playlistUrl = playlistUrl,
                     )
                 } else {
-                    if (privateDirectory) pathBuilder.append(App.privateDownloadDir)
-                    else pathBuilder.append(videoDownloadDir)
                     addOptionsForVideoDownloads(downloadPreferences)
                 }
                 if (sponsorBlock) {
@@ -506,16 +493,8 @@ object DownloadUtil {
                     addOption("--write-thumbnail")
                     addOption("--convert-thumbnails", "png")
                 }
-                if (subdirectoryExtractor) {
-                    pathBuilder.append("/${videoInfo.extractorKey}")
-                }
-
-                if (sdcard) {
-                    addOption("-P", context.getSdcardTempDir(videoInfo.id).absolutePath)
-                } else {
-                    addOption("-P", pathBuilder.toString())
-                }
-
+                addOption("-P", staging.absolutePath)
+                addOption("-P", "temp:${staging.resolve(".partial").absolutePath}")
 
                 videoClips.forEach {
                     addOption(
@@ -525,10 +504,6 @@ object DownloadUtil {
                 if (newTitle.isNotEmpty()) {
                     addCommands(listOf("--replace-in-metadata", "title", ".+", DownloadPolicy.filename(newTitle)))
                 }
-                if (Build.VERSION.SDK_INT > 23 && !sdcard) addOption(
-                    "-P", "temp:" + getExternalTempDir()
-                )
-
                 if (splitByChapter) {
                     addOption("-o", OUTPUT_TEMPLATE_CHAPTERS)
                     addOption("--split-chapters")
@@ -538,7 +513,7 @@ object DownloadUtil {
                     if (splitByChapter) {
                         OUTPUT_TEMPLATE_SPLIT
                     } else if (videoClips.isEmpty()) {
-                        outputTemplate
+                        outputTemplate.takeIf { !it.contains('/') && !it.contains('\\') && !it.contains("..") } ?: OUTPUT_TEMPLATE_ID
                     } else {
                         OUTPUT_TEMPLATE_CLIPS
                     }
@@ -551,22 +526,15 @@ object DownloadUtil {
                 YoutubeDL.getInstance().execute(
                     request = this, processId = taskId, callback = progressCallback
                 )
-            }.onFailure { th ->
-                return if (sponsorBlock && th.message?.contains("Unable to communicate with SponsorBlock API") == true) {
-                    onFinishDownloading(
-                        preferences = this,
-                        videoInfo = videoInfo,
-                        downloadPath = pathBuilder.toString(),
-                        sdcardUri = sdcardUri
-                    )
-                } else Result.failure(th)
-            }
+            }.onFailure { return Result.failure(it) }
             return onFinishDownloading(
                 preferences = this,
                 videoInfo = videoInfo,
                 downloadPath = pathBuilder.toString(),
-                sdcardUri = sdcardUri
             )
+            }
+        } catch (failure: Exception) {
+            return Result.failure(failure)
         }
     }
 
@@ -574,39 +542,23 @@ object DownloadUtil {
         preferences: DownloadPreferences,
         videoInfo: VideoInfo,
         downloadPath: String,
-        sdcardUri: String
-    ): Result<List<String>> = preferences.run {
-        val fileName = preferences.newTitle.ifEmpty {
-            videoInfo.filename ?: videoInfo.requestedDownloads?.firstOrNull()?.filename
-            ?: videoInfo.title
-        }
-
-        if (sdcard) {
-            moveFilesToSdcard(
-                sdcardUri = sdcardUri, tempPath = context.getSdcardTempDir(videoInfo.id)
-            ).onSuccess {
-                if (privateMode) {
-                    return Result.success(emptyList())
-                } else if (splitByChapter) {
-                    insertSplitChapterIntoHistory(videoInfo, it)
-                } else {
-                    insertInfoIntoDownloadHistory(videoInfo, it)
-                }
-            }
-        } else {
-            FileUtil.scanFileToMediaLibraryPostDownload(
-                title = fileName, downloadDir = downloadPath
-            ).run {
-                if (privateMode) Result.success(emptyList())
-                else Result.success(
-                    if (splitByChapter) {
-                        insertSplitChapterIntoHistory(videoInfo, this)
-                    } else {
-                        insertInfoIntoDownloadHistory(videoInfo, this)
-                    }
-                )
+    ): Result<List<String>> = ScopedDownloads.publish(
+        context = context,
+        directory = java.io.File(downloadPath),
+        audio = preferences.extractAudio || videoInfo.vcodec == "none",
+    ).mapCatching { paths ->
+        if (preferences.useDownloadArchive) {
+            synchronized(this) {
+                val archive = context.getArchiveFile()
+                val entry = "${(videoInfo.extractor ?: videoInfo.extractorKey).lowercase(Locale.ROOT)} ${videoInfo.id}"
+                if (entry !in archive.readLines()) archive.appendText(entry + "\n")
             }
         }
+        if (!preferences.privateMode) {
+            if (preferences.splitByChapter) insertSplitChapterIntoHistory(videoInfo, paths)
+            else insertInfoIntoDownloadHistory(videoInfo, paths)
+        }
+        paths
     }
 
     fun reportCommandsDisabled() {

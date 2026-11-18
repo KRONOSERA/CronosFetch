@@ -32,6 +32,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.concurrent.CancellationException
@@ -177,7 +178,7 @@ object Downloader {
                     is State.Idle -> false
                     else -> true
                 }
-            }.collect {
+            }.distinctUntilChanged().collect {
                 if (it) startService()
                 else stopService()
             }
@@ -240,7 +241,7 @@ object Downloader {
             }
             this[key] = newValue
         }
-        FileUtil.scanDownloadDirectoryToMediaLibrary(COMMAND_DIRECTORY.getString())
+
     }
 
 
@@ -589,11 +590,12 @@ object Downloader {
     }
 
     fun cancelDownload() {
+        val runningTask = taskState.value.taskId
         ToastUtil.makeToast(context.getString(R.string.task_canceled))
         currentJob?.cancel(CancellationException(context.getString(R.string.task_canceled)))
         updateState(State.Idle)
         clearProgressState(isFinished = false)
-        taskState.value.taskId.run {
+        runningTask.run {
             YoutubeDL.destroyProcessById(this)
             NotificationUtil.cancelNotification(this.toNotificationId())
         }

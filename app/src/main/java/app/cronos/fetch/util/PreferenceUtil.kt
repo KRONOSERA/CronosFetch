@@ -227,7 +227,7 @@ object PreferenceUtil {
         kv.decodeString(this) ?: default
 
     fun String.getBoolean(default: Boolean = BooleanPreferenceDefaults.getOrElse(this) { false }): Boolean =
-        this !in setOf(COOKIES, CUSTOM_COMMAND, PROXY) && kv.decodeBool(this, default)
+        this !in setOf(COOKIES, CUSTOM_COMMAND, PROXY, PRIVATE_DIRECTORY) && kv.decodeBool(this, default)
 
     fun String.getLong(default: Long = LongPreferenceDefaults.getOrElse(this) { 0L }) =
         kv.decodeLong(this, default)

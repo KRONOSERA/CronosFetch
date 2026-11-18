@@ -14,16 +14,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.cronos.fetch.R
 import app.cronos.fetch.database.objects.DownloadedVideoInfo
-import app.cronos.fetch.ui.component.CheckBoxItem
 import app.cronos.fetch.ui.component.SealDialog
 
 @Composable
 fun RemoveItemDialog(
 
-    deleteFile: Boolean = false,
-    onDeleteFileToggled: (Boolean) -> Unit = {},
     info: DownloadedVideoInfo,
-    onRemoveConfirm: (Boolean) -> Unit = {},
+    onRemoveConfirm: () -> Unit = {},
     onDismissRequest: () -> Unit = {},
 ) {
     SealDialog(onDismissRequest = onDismissRequest,
@@ -39,18 +36,13 @@ fun RemoveItemDialog(
                     text = stringResource(R.string.delete_info_msg)
                         .format(info.videoTitle),
                 )
-                CheckBoxItem(
-                    modifier = Modifier.padding(horizontal = 12.dp),
-                    text = stringResource(R.string.delete_file),
-                    checked = deleteFile,
-                    onValueChange = onDeleteFileToggled
-                )
+
             }
 
         }, confirmButton = {
             TextButton(onClick = {
                 onDismissRequest()
-                onRemoveConfirm(deleteFile)
+                onRemoveConfirm()
             }) {
                 Text(text = stringResource(R.string.confirm))
             }

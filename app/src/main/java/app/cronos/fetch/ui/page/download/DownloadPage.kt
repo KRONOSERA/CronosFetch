@@ -87,7 +87,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
-import com.google.accompanist.permissions.PermissionStatus
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberPermissionState
 import app.cronos.fetch.App
@@ -163,24 +162,7 @@ fun DownloadPage(
         }
     }
 
-    val storagePermission = rememberPermissionState(
-        permission = Manifest.permission.WRITE_EXTERNAL_STORAGE
-    ) { b: Boolean ->
-        if (b) {
-            checkNetworkOrDownload()
-        } else {
-            ToastUtil.makeToast(R.string.permission_denied)
-        }
-    }
-
-    val checkPermissionOrDownload = {
-        if (Build.VERSION.SDK_INT > 29 || storagePermission.status == PermissionStatus.Granted) {
-            checkNetworkOrDownload()
-        } else {
-            storagePermission.launchPermissionRequest()
-        }
-    }
-
+    val checkPermissionOrDownload = checkNetworkOrDownload
 
     val downloadCallback: () -> Unit = {
         view.slightHapticFeedback()

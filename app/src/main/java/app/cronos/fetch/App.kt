@@ -3,34 +3,21 @@ package app.cronos.fetch
 import android.annotation.SuppressLint
 import android.app.Application
 import android.content.ClipboardManager
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.content.ServiceConnection
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.net.ConnectivityManager
-import android.net.Uri
 import android.os.Build
-import android.os.IBinder
+import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
 import com.google.android.material.color.DynamicColors
-import app.cronos.fetch.ui.page.settings.directory.Directory
-import app.cronos.fetch.util.AUDIO_DIRECTORY
 import app.cronos.fetch.util.BundledEngine
+import app.cronos.fetch.util.ScopedSettings
 import app.cronos.fetch.util.SafeDiagnostics
 import app.cronos.fetch.util.EngineReady
-import app.cronos.fetch.util.COMMAND_DIRECTORY
-import app.cronos.fetch.util.FileUtil
-import app.cronos.fetch.util.FileUtil.createEmptyFile
-import app.cronos.fetch.util.FileUtil.getExternalDownloadDirectory
-import app.cronos.fetch.util.FileUtil.getExternalPrivateDownloadDirectory
 import app.cronos.fetch.util.NotificationUtil
-import app.cronos.fetch.util.PreferenceUtil
 import app.cronos.fetch.util.PreferenceUtil.getString
-import app.cronos.fetch.util.PreferenceUtil.updateString
-import app.cronos.fetch.util.SDCARD_URI
-import app.cronos.fetch.util.VIDEO_DIRECTORY
 import app.cronos.fetch.util.YT_DLP_VERSION
 import com.tencent.mmkv.MMKV
 import com.yausername.aria2c.Aria2c
@@ -41,7 +28,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
 
 @HiltAndroidApp
 class App : Application() {
@@ -74,14 +60,7 @@ class App : Application() {
             }
         }
 
-        videoDownloadDir = VIDEO_DIRECTORY.getString(
-            getExternalDownloadDirectory().absolutePath
-        )
-
-        audioDownloadDir = AUDIO_DIRECTORY.getString(File(videoDownloadDir, "Audio").absolutePath)
-        if (!PreferenceUtil.containsKey(COMMAND_DIRECTORY)) {
-            COMMAND_DIRECTORY.updateString(videoDownloadDir)
-        }
+        ScopedSettings.initialize(this)
         if (Build.VERSION.SDK_INT >= 26) NotificationUtil.createNotificationChannel()
 
 
@@ -101,79 +80,20 @@ class App : Application() {
 
     companion object {
         lateinit var clipboard: ClipboardManager
-        lateinit var videoDownloadDir: String
-        lateinit var audioDownloadDir: String
         lateinit var applicationScope: CoroutineScope
         lateinit var connectivityManager: ConnectivityManager
         lateinit var packageInfo: PackageInfo
 
-        var isServiceRunning = false
-
-        private val connection = object : ServiceConnection {
-            override fun onServiceConnected(className: ComponentName, service: IBinder) {
-                val binder = service as DownloadService.DownloadServiceBinder
-                isServiceRunning = true
-            }
-
-            override fun onServiceDisconnected(arg0: ComponentName) {
-            }
-        }
-
         fun startService() {
-            if (isServiceRunning) return
-            Intent(context.applicationContext, DownloadService::class.java).also { intent ->
-                context.applicationContext.bindService(intent, connection, Context.BIND_AUTO_CREATE)
+            try {
+                ContextCompat.startForegroundService(context, Intent(context, DownloadService::class.java))
+            } catch (_: IllegalStateException) {
+                Downloader.cancelDownload()
             }
         }
 
         fun stopService() {
-            if (!isServiceRunning) return
-            try {
-                isServiceRunning = false
-                context.applicationContext.run {
-                    unbindService(connection)
-                }
-            } catch (e: Exception) {
-                SafeDiagnostics.report(e)
-            }
-        }
-
-
-        val privateDownloadDir: String
-            get() = getExternalPrivateDownloadDirectory().run {
-                createEmptyFile(".nomedia")
-                absolutePath
-            }
-
-        fun updateDownloadDir(uri: Uri, directoryType: Directory) {
-            when (directoryType) {
-                Directory.AUDIO -> {
-                    val path = FileUtil.getRealPath(uri)
-                    audioDownloadDir = path
-                    PreferenceUtil.encodeString(AUDIO_DIRECTORY, path)
-                }
-
-                Directory.VIDEO -> {
-                    val path = FileUtil.getRealPath(uri)
-                    videoDownloadDir = path
-                    PreferenceUtil.encodeString(VIDEO_DIRECTORY, path)
-                }
-
-                Directory.CUSTOM_COMMAND -> {
-                    val path = FileUtil.getRealPath(uri)
-
-
-                }
-
-                Directory.SDCARD -> {
-                    context.contentResolver?.takePersistableUriPermission(
-                        uri,
-                        Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-                    )
-                    PreferenceUtil.encodeString(SDCARD_URI, uri.toString())
-
-                }
-            }
+            context.stopService(Intent(context, DownloadService::class.java))
         }
 
         fun getVersionReport(): String {

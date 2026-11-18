@@ -97,9 +97,9 @@ class VideoListViewModel @Inject constructor() : ViewModel() {
         mutableStateFlow.update { it.copy(searchText = text) }
     }
 
-    fun deleteDownloadHistory(infoList: List<DownloadedVideoInfo>, deleteFile: Boolean) {
+    fun deleteDownloadHistory(infoList: List<DownloadedVideoInfo>) {
         viewModelScope.launch(Dispatchers.IO) {
-            DatabaseUtil.deleteInfoList(infoList = infoList, deleteFile = deleteFile)
+            DatabaseUtil.deleteInfoList(infoList = infoList)
         }
     }
 

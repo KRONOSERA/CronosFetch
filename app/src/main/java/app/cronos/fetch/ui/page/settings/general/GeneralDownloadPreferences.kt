@@ -138,12 +138,6 @@ fun GeneralDownloadPreferences(
         mutableStateOf("")
     }
 
-    val storagePermission =
-        rememberPermissionState(permission = Manifest.permission.WRITE_EXTERNAL_STORAGE)
-
-    val isPermissionGranted =
-        Build.VERSION.SDK_INT > 29 || storagePermission.status == PermissionStatus.Granted
-
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(
         rememberTopAppBarState(),
         canScroll = { true })
@@ -162,7 +156,7 @@ fun GeneralDownloadPreferences(
         content = {
             val isCustomCommandEnabled by remember {
                 mutableStateOf(
-                    PreferenceUtil.getValue(CUSTOM_COMMAND)
+                    false
                 )
             }
             LazyColumn(
@@ -337,7 +331,7 @@ fun GeneralDownloadPreferences(
                             useDownloadArchive = !useDownloadArchive
                             DOWNLOAD_ARCHIVE.updateBoolean(useDownloadArchive)
                         },
-                        enabled = isPermissionGranted
+                        enabled = true
                     )
                 }
 

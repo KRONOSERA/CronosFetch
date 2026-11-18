@@ -211,6 +211,7 @@ dependencies {
 
     //Material UI, Accompanist...
     implementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation(platform(libs.androidx.compose.bom))
     implementation(libs.bundles.androidxCompose)
     implementation(libs.bundles.accompanist)
 
@@ -246,7 +247,7 @@ dependencies {
     testImplementation(libs.junit4)
     androidTestImplementation(libs.androidx.test.ext)
     androidTestImplementation(libs.androidx.test.espresso.core)
-//  androidTestImplementation(libs.androidx.compose.ui.test)
+    androidTestImplementation(libs.androidx.compose.ui.test)
 
     //UI debugging library for Jetpack Compose
     implementation(libs.androidx.compose.ui.tooling)

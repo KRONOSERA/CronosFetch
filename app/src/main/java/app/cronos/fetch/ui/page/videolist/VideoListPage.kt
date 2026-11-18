@@ -88,7 +88,6 @@ import app.cronos.fetch.ui.common.HapticFeedback.slightHapticFeedback
 import app.cronos.fetch.ui.common.LocalWindowWidthState
 import app.cronos.fetch.ui.common.SVGImage
 import app.cronos.fetch.ui.component.BackButton
-import app.cronos.fetch.ui.component.CheckBoxItem
 import app.cronos.fetch.ui.component.ConfirmButton
 import app.cronos.fetch.ui.component.DismissButton
 import app.cronos.fetch.ui.component.LargeTopAppBar
@@ -99,7 +98,6 @@ import app.cronos.fetch.ui.component.VideoFilterChip
 import app.cronos.fetch.util.AUDIO_REGEX
 import app.cronos.fetch.util.FileUtil
 import app.cronos.fetch.util.ToastUtil
-import app.cronos.fetch.util.toFileSizeText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -248,13 +246,7 @@ fun VideoListPage(
             })
     }
 
-    val selectedFileSizeSum by remember(selectedItemIds.size) {
-        derivedStateOf {
-            selectedItemIds.fold(0L) { acc: Long, id: Int ->
-                acc + fileSizeMap.getOrElse(id) { 0L }
-            }
-        }
-    }
+
 
     val visibleItemCount = remember(
         videoList, viewState
@@ -553,17 +545,13 @@ fun VideoListPage(
             onDelete = { showRemoveDialog = true })
     }
 
-    var deleteFile by remember { mutableStateOf(false) }
 
     if (showRemoveDialog) {
         RemoveItemDialog(
             info = currentVideoInfo,
-            deleteFile = deleteFile,
-            onDeleteFileToggled = { deleteFile = it },
             onRemoveConfirm = {
                 viewModel.deleteDownloadHistory(
                     listOf(currentVideoInfo),
-                    deleteFile = deleteFile
                 )
             }, onDismissRequest = {
                 showRemoveDialog = false
@@ -584,11 +572,7 @@ fun VideoListPage(
                             selectedItemIds.size
                         )
                     )
-                    CheckBoxItem(
-                        modifier = Modifier.padding(horizontal = 12.dp),
-                        text = stringResource(R.string.delete_file) + " (${selectedFileSizeSum.toFileSizeText()})",
-                        checked = deleteFile
-                    ) { deleteFile = !deleteFile }
+
                 }
             }, confirmButton = {
                 ConfirmButton {
@@ -596,7 +580,7 @@ fun VideoListPage(
                         selectedItemIds.contains(
                             it.id
                         )
-                    }, deleteFile = deleteFile)
+                    })
                     showRemoveMultipleItemsDialog = false
                     isSelectEnabled = false
 

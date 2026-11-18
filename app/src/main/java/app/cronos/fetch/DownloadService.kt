@@ -3,46 +3,33 @@ package app.cronos.fetch
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
-import android.os.Binder
-import android.os.Build
+import android.content.pm.ServiceInfo
 import android.os.IBinder
+import androidx.annotation.RequiresApi
+import androidx.core.app.ServiceCompat
 import app.cronos.fetch.util.NotificationUtil
 import app.cronos.fetch.util.NotificationUtil.SERVICE_NOTIFICATION_ID
 
-private const val TAG = "DownloadService"
-
-/**
- * This `Service` does nothing
- */
 class DownloadService : Service() {
-
-
-    override fun onBind(intent: Intent): IBinder {
-        val pendingIntent: PendingIntent =
-            Intent(this, MainActivity::class.java).let { notificationIntent ->
-                PendingIntent.getActivity(
-                    this, 0, notificationIntent,
-                    PendingIntent.FLAG_IMMUTABLE
-                )
-            }
-        val notification = NotificationUtil.makeServiceNotification(pendingIntent)
-        startForeground(SERVICE_NOTIFICATION_ID, notification)
-        return DownloadServiceBinder()
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val openApp = PendingIntent.getActivity(
+            this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
+        )
+        ServiceCompat.startForeground(
+            this,
+            SERVICE_NOTIFICATION_ID,
+            NotificationUtil.makeServiceNotification(openApp),
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
+        )
+        return START_NOT_STICKY
     }
 
+    override fun onBind(intent: Intent?): IBinder? = null
 
-    override fun onUnbind(intent: Intent?): Boolean {
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            stopForeground(STOP_FOREGROUND_REMOVE)
-        } else {
-            stopForeground(true)
-        }
-        stopSelf()
-        return super.onUnbind(intent)
-    }
-
-    inner class DownloadServiceBinder : Binder() {
-        fun getService(): DownloadService = this@DownloadService
+    @RequiresApi(35)
+    override fun onTimeout(startId: Int, fgsType: Int) {
+        Downloader.cancelDownload()
+        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+        stopSelf(startId)
     }
 }

@@ -71,6 +71,13 @@ class DownloadViewModel @Inject constructor() : ViewModel() {
             ToastUtil.makeToast(context.getString(R.string.unsupported_download_url))
             return
         }
+        if (android.os.Build.VERSION.SDK_INT < 29 &&
+            app.cronos.fetch.util.ScopedSettings.tree(context, false).isEmpty() &&
+            app.cronos.fetch.util.ScopedSettings.tree(context, true).isEmpty()
+        ) {
+            ToastUtil.makeToast(context.getString(R.string.choose_download_folder))
+            return
+        }
         if (PLAYLIST.getBoolean()) {
             viewModelScope.launch(Dispatchers.IO) { parsePlaylistInfo(url) }
             return

@@ -1,4 +1,9 @@
 <resources>
+    <string name="shared_downloads">Downloads / Cronos Fetch</string>
+    <string name="app_downloads">Choose a folder before downloading</string>
+    <string name="choose_download_folder">Choose a download folder in Settings first.</string>
+    <string name="reset_download_folders">Use default download folders</string>
+    <string name="scoped_storage_description">Choose folders through the system picker. Existing media stays in its original location. Android 7–9 requires a selected folder; the first selection applies to video and audio.</string>
     <string name="download_notice_title">Before downloading</string>
     <string name="download_notice_body">Download only content you own, have a license to keep, or are otherwise authorized to save. You are responsible for complying with the source platform’s terms and applicable copyright law.</string>
     <string name="download_notice_confirm">I acknowledge</string>
