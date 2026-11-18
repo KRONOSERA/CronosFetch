@@ -1,0 +1,77 @@
+name: Import verified Cronos Fetch history
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: cronosfetch-initial-source-import
+  cancel-in-progress: false
+jobs:
+  import-source:
+    if: github.repository == 'KRONOSERA/CronosFetch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Verify source and import history without force pushes
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${GITHUB_REPOSITORY:?}"
+          : "${GITHUB_SHA:?}"
+          : "${RUNNER_TEMP:?}"
+          : "${GITHUB_STEP_SUMMARY:?}"
+          test "$GITHUB_REPOSITORY" = KRONOSERA/CronosFetch
+          printf '%s  %s\n' 357a96c58394f836cbda414979e27b0f39f53f756dd86c938286f80c19e80358 CronosFetch-Revive.zip | sha256sum --check --strict
+          cronos_import_dir="$RUNNER_TEMP/cronosfetch-import"
+          mkdir -p "$cronos_import_dir"
+          export CRONOS_IMPORT_DIR="$cronos_import_dir"
+          python3 - <<'PY'
+          import os,zipfile,pathlib
+          root=pathlib.Path(os.environ['CRONOS_IMPORT_DIR'])
+          with zipfile.ZipFile('CronosFetch-Revive.zip') as z:
+              assert z.testzip() is None
+              for name in z.namelist():
+                  assert not name.startswith('/') and '..' not in pathlib.PurePosixPath(name).parts
+              z.extract('CronosFetch.git.bundle',root)
+          PY
+          git fetch --no-tags https://github.com/JunkFood02/Seal.git refs/tags/v1.13.1
+          cronos_upstream=a2d7e5d5819d0aa8b4f5dbb906731da283a28ed1
+          test "$(git rev-parse FETCH_HEAD)" = "$cronos_upstream"
+          git bundle verify "$cronos_import_dir/CronosFetch.git.bundle"
+          git fetch "$cronos_import_dir/CronosFetch.git.bundle" 'refs/heads/revive/*:refs/heads/revive/*'
+          cronos_source=4f9c18cf03c510187dff23dec23254bcbb1cd420
+          cronos_baseline=1252bf57605dfcddc214e0d325ae3b713be70aec
+          test "$(git rev-parse revive/continuation)" = "$cronos_source"
+          test "$(git rev-parse revive/baseline)" = "$cronos_baseline"
+          test "$(git rev-list --count revive/baseline revive/continuation "^$cronos_upstream")" = 58
+          python3 - <<'PY'
+          import zipfile,subprocess,hashlib
+          source='4f9c18cf03c510187dff23dec23254bcbb1cd420'
+          entries=subprocess.check_output(['git','ls-tree','-rz',source]).split(b'\0');count=0
+          with zipfile.ZipFile('CronosFetch-Revive.zip') as z:
+              for entry in entries:
+                  if not entry:continue
+                  meta,name=entry.split(b'\t',1)
+                  blob=subprocess.check_output(['git','cat-file','blob',meta.split()[2].decode()])
+                  assert blob==z.read('CronosFetch/'+name.decode()),'Source content mismatch'
+                  count+=1
+          assert count==416
+          engine=subprocess.check_output(['git','show',source+':app/src/main/res/raw/ytdlp'])
+          assert hashlib.sha256(engine).hexdigest()=='e51e69e89489f199530f13d32a4342da3ddb2cf34842f364603a066db05afbf3'
+          assert subprocess.check_output(['git','show','a2d7e5d5819d0aa8b4f5dbb906731da283a28ed1:LICENSE'])==subprocess.check_output(['git','show',source+':LICENSE'])
+          print('Verified all 416 source files, the engine digest, original license and 58 baseline/continuation commits.')
+          PY
+          # This new repository's bootstrap commits remain reachable as a second parent.
+          # No existing branch is force-pushed, and concurrent edits cause a safe failure.
+          cronos_remote_main="$(git ls-remote origin refs/heads/main | cut -f1)"
+          test "$cronos_remote_main" = "$GITHUB_SHA"
+          test -z "$(git ls-remote origin refs/heads/revive/baseline refs/heads/revive/continuation)"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cronos_merge="$(git commit-tree "$cronos_source^{tree}" -p "$cronos_source" -p "$GITHUB_SHA" -m 'Import verified Cronos Fetch source and preserve the complete revival history' -m 'Restore all 416 source files byte-for-byte from verified continuation 4f9c18cf. Preserve original upstream attribution, baseline and 58 reviewable commits. Retain bootstrap commits as a merge parent without a force push. No release tag is created.')"
+          test "$(git rev-parse "$cronos_merge^{tree}")" = "$(git rev-parse "$cronos_source^{tree}")"
+          git push --atomic origin "$cronos_merge:refs/heads/main" "$cronos_baseline:refs/heads/revive/baseline" "$cronos_source:refs/heads/revive/continuation"
+          printf '%s\n' '# Cronos Fetch import completed' '' 'Imported 416 verified source files and preserved all 58 baseline/continuation commits.' '' 'Branches: main, revive/baseline, revive/continuation. No release tag was created.' '' 'This job verified source integrity and history. It did not run Android builds or tests; previous local results and remaining release blockers are documented in BUILD_REPORT.md.' >> "$GITHUB_STEP_SUMMARY"
