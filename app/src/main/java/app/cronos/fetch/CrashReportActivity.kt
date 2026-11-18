@@ -18,7 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalClipboardManager
+import app.cronos.fetch.util.ClipboardAccess
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
@@ -50,7 +50,7 @@ class CrashReportActivity : ComponentActivity() {
                     isHighContrastModeEnabled = LocalDarkTheme.current.isHighContrastModeEnabled,
                     isDynamicColorEnabled = LocalDynamicColorSwitch.current,
                 ) {
-                    val clipboardManager = LocalClipboardManager.current
+                    val clipboardManager = ClipboardAccess
                     CrashReportPage(errorMessage = errorMessage) {
                         clipboardManager.setText(AnnotatedString(errorMessage))
                         this.finishAffinity()

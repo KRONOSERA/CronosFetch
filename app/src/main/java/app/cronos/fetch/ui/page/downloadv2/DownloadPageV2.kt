@@ -70,7 +70,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalClipboardManager
+import app.cronos.fetch.util.ClipboardAccess
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -125,7 +125,7 @@ fun DownloadPageImplV2(
     Scaffold(modifier = Modifier.fillMaxSize(), topBar = {
         TopAppBar(title = {}, modifier = Modifier.padding(horizontal = 8.dp), navigationIcon = {
             TooltipBox(state = rememberTooltipState(),
-                positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
+                positionProvider = TooltipDefaults.rememberTooltipPositionProvider(androidx.compose.material3.TooltipAnchorPosition.Above),
                 tooltip = {
                     PlainTooltip {
                         Text(text = stringResource(id = R.string.settings))
@@ -150,7 +150,7 @@ fun DownloadPageImplV2(
                 ) { Text("$processCount") }
             }) {
                 TooltipBox(state = rememberTooltipState(),
-                    positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
+                    positionProvider = TooltipDefaults.rememberTooltipPositionProvider(androidx.compose.material3.TooltipAnchorPosition.Above),
                     tooltip = {
                         Text(text = stringResource(id = R.string.running_tasks))
                     }) {
@@ -165,7 +165,7 @@ fun DownloadPageImplV2(
                 }
             }
             TooltipBox(state = rememberTooltipState(),
-                positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
+                positionProvider = TooltipDefaults.rememberTooltipPositionProvider(androidx.compose.material3.TooltipAnchorPosition.Above),
                 tooltip = {
                     Text(text = stringResource(id = R.string.downloads_history))
                 }) {
@@ -322,7 +322,7 @@ fun InputUrl(
                     .clip(MaterialTheme.shapes.large),
             )
             else LinearProgressIndicator(
-                progress = progressAnimationValue,
+                progress = { progressAnimationValue },
                 modifier = Modifier
                     .weight(0.75f)
                     .clip(MaterialTheme.shapes.large),
@@ -394,7 +394,7 @@ fun ErrorMessage(
     errorReport: String = "",
     errorMessageResId: Int,
 ) {
-    val clipboardManager = LocalClipboardManager.current
+    val clipboardManager = ClipboardAccess
     val context = LocalContext.current
     Row(modifier = modifier
         .padding(top = 8.dp)
@@ -600,7 +600,7 @@ fun VideoCardV2(
             )
             else LinearProgressIndicator(
                 modifier = Modifier.fillMaxWidth(),
-                progress = progressAnimationValue / 100f,
+                progress = { progressAnimationValue / 100f },
             )
         }
     }

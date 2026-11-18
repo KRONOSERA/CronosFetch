@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package app.cronos.fetch.ui.page.settings.command
 
 import androidx.compose.foundation.horizontalScroll
@@ -47,8 +49,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.google.accompanist.flowlayout.FlowRow
-import com.google.accompanist.flowlayout.SizeMode
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Arrangement
 import app.cronos.fetch.R
 import app.cronos.fetch.database.objects.CommandTemplate
 import app.cronos.fetch.ui.component.AdjacentLabel
@@ -201,8 +203,7 @@ fun TemplateEditPage(onDismissRequest: () -> Unit, templateId: Int) {
                         modifier = Modifier
                             .padding(horizontal = 8.dp)
                             .width(500.dp),
-                        mainAxisSize = SizeMode.Expand,
-                        crossAxisSpacing = 2.dp,
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
                     ) {
                         shortcuts.forEach { item ->
                             ShortcutChip(text = item.option, onClick = {

@@ -31,7 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalClipboardManager
+import app.cronos.fetch.util.ClipboardAccess
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -138,7 +138,7 @@ fun VideoDetailDrawerImpl(
     onOpenLink: () -> Unit = {},
     onShareFile: () -> Unit = {}
 ) {
-    val clipboardManager = LocalClipboardManager.current
+    val clipboardManager = ClipboardAccess
     val context = LocalContext.current
     SealModalBottomSheetM2(sheetState = sheetState,
         horizontalPadding = PaddingValues(horizontal = 20.dp),

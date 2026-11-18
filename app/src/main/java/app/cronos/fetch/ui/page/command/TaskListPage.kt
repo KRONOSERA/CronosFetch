@@ -48,7 +48,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalClipboardManager
+import app.cronos.fetch.util.ClipboardAccess
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -123,7 +123,7 @@ fun TaskListPage(onNavigateBack: () -> Unit, onNavigateToDetail: (Int) -> Unit) 
                 Icon(Icons.Outlined.Add, stringResource(id = R.string.new_task))
             }
         }) { paddings ->
-        val clipboardManager = LocalClipboardManager.current
+        val clipboardManager = ClipboardAccess
         LazyColumn(
             modifier = Modifier.padding(paddings),
             contentPadding = PaddingValues(24.dp),
@@ -168,7 +168,7 @@ fun TaskListPage(onNavigateBack: () -> Unit, onNavigateToDetail: (Int) -> Unit) 
     if (showBottomSheet) SealModalBottomSheetM2(
         sheetState = sheetState,
         sheetContent = {
-            val clipboardManager = LocalClipboardManager.current
+            val clipboardManager = ClipboardAccess
 
             var showTemplateSelectionDialog by remember { mutableStateOf(false) }
             var showTemplateCreatorDialog by remember { mutableStateOf(false) }

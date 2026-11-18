@@ -11,7 +11,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalClipboardManager
+import app.cronos.fetch.util.ClipboardAccess
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -20,7 +20,7 @@ import app.cronos.fetch.ui.common.HapticFeedback.slightHapticFeedback
 
 @Composable
 fun PasteFromClipBoardButton(onPaste: (String) -> Unit = {}) {
-    val clipboardManager = LocalClipboardManager.current
+    val clipboardManager = ClipboardAccess
     PasteButton(onClick = {
         clipboardManager.getText()?.let { onPaste(it.toString()) }
     })

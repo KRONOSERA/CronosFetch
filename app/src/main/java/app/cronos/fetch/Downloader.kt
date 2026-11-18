@@ -4,7 +4,7 @@ import android.app.PendingIntent
 import androidx.annotation.CheckResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateMapOf
-import androidx.compose.ui.platform.ClipboardManager
+import app.cronos.fetch.util.ClipboardAccess
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import app.cronos.fetch.App.Companion.applicationScope
@@ -117,7 +117,7 @@ object Downloader {
         }
 
 
-        fun onCopyLog(clipboardManager: ClipboardManager) {
+        fun onCopyLog(clipboardManager: ClipboardAccess) {
             clipboardManager.setText(AnnotatedString(output))
         }
 
@@ -129,7 +129,7 @@ object Downloader {
         }
 
 
-        fun onCopyError(clipboardManager: ClipboardManager) {
+        fun onCopyError(clipboardManager: ClipboardAccess) {
             clipboardManager.setText(AnnotatedString(currentLine))
             ToastUtil.makeToast(R.string.error_copied)
         }

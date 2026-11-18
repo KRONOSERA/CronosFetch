@@ -277,7 +277,7 @@ fun CustomCommandTaskItem(
                                         .padding(8.dp)
                                         .size(24.dp),
                                     strokeWidth = 5.dp,
-                                    progress = animatedProgress,
+                                    progress = { animatedProgress },
                                     color = accentColor
                                 )
                         }

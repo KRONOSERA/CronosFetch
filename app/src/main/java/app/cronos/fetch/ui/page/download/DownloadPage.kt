@@ -73,7 +73,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalClipboardManager
+import app.cronos.fetch.util.ClipboardAccess
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
@@ -147,7 +147,7 @@ fun DownloadPage(
         }
     } else null
 
-    val clipboardManager = LocalClipboardManager.current
+    val clipboardManager = ClipboardAccess
     val keyboardController = LocalSoftwareKeyboardController.current
     val useDialog = LocalWindowWidthState.current != WindowWidthSizeClass.Compact
     val view = LocalView.current
@@ -296,7 +296,7 @@ fun DownloadPageImpl(
     content: @Composable () -> Unit
 ) {
     val view = LocalView.current
-    val clipboardManager = LocalClipboardManager.current
+    val clipboardManager = ClipboardAccess
 
     val showCancelButton =
         downloaderState is Downloader.State.DownloadingPlaylist || downloaderState is Downloader.State.DownloadingVideo
@@ -304,7 +304,7 @@ fun DownloadPageImpl(
         TopAppBar(title = {}, modifier = Modifier.padding(horizontal = 8.dp), navigationIcon = {
             TooltipBox(
                 state = rememberTooltipState(),
-                positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
+                positionProvider = TooltipDefaults.rememberTooltipPositionProvider(androidx.compose.material3.TooltipAnchorPosition.Above),
                 tooltip = {
                     PlainTooltip {
                         Text(text = stringResource(id = R.string.settings))
@@ -335,7 +335,7 @@ fun DownloadPageImpl(
                     ) { Text("$processCount") }
             }) {
                 TooltipBox(state = rememberTooltipState(),
-                    positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
+                    positionProvider = TooltipDefaults.rememberTooltipPositionProvider(androidx.compose.material3.TooltipAnchorPosition.Above),
                     tooltip = {
                         PlainTooltip {
                             Text(text = stringResource(id = R.string.running_tasks))
@@ -356,7 +356,7 @@ fun DownloadPageImpl(
                 }
             }
             TooltipBox(state = rememberTooltipState(),
-                positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
+                positionProvider = TooltipDefaults.rememberTooltipPositionProvider(androidx.compose.material3.TooltipAnchorPosition.Above),
                 tooltip = {
                     PlainTooltip {
                         Text(text = stringResource(id = R.string.downloads_history))

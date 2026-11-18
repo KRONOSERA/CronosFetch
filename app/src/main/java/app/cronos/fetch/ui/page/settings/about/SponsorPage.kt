@@ -50,7 +50,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalClipboardManager
+import app.cronos.fetch.util.ClipboardAccess
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
@@ -426,7 +426,7 @@ fun SponsorDialogContent(
 @Composable
 private fun LinkItem(modifier: Modifier = Modifier, icon: ImageVector, link: String) {
     val uriHandler = LocalUriHandler.current
-    val clipboardManager = LocalClipboardManager.current
+    val clipboardManager = ClipboardAccess
     val linkCopiedText = stringResource(id = R.string.link_copied)
     Row(
         modifier = modifier
@@ -494,7 +494,8 @@ private fun SponsorDialogPreview() {
         remember {
             SheetState(
                 skipPartiallyExpanded = true,
-                density = density,
+                positionalThreshold = { with(density) { 56.dp.toPx() } },
+                velocityThreshold = { with(density) { 125.dp.toPx() } },
                 initialValue = SheetValue.Expanded
             )
         }

@@ -193,6 +193,7 @@ android {
 kotlin {
     jvmToolchain(17)
     compilerOptions {
+        allWarningsAsErrors.set(true)
         freeCompilerArgs.add("-opt-in=kotlin.RequiresOptIn")
     }
 }
@@ -213,6 +214,7 @@ dependencies {
     implementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(platform(libs.androidx.compose.bom))
     implementation(libs.bundles.androidxCompose)
+    implementation(libs.androidx.compose.material)
     implementation(libs.bundles.accompanist)
 
     //Coil (For Jetpack Compose)

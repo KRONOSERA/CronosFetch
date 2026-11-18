@@ -65,7 +65,7 @@ internal object NativeChildren {
             }
         }
         discovered.toList().asReversed().forEach { pid ->
-            if (pid != Process.myPid() && owned(pid) && executable(pid) in allowed) {
+            if (pid != Process.myPid() && owned(pid) && executable(pid)?.let { it in allowed } == true) {
                 runCatching { Process.killProcess(pid) }
             }
         }

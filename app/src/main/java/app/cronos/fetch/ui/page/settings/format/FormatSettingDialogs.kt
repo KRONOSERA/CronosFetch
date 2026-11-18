@@ -106,7 +106,7 @@ fun AudioQuickSettingsDialog(onDismissRequest: () -> Unit) {
             OutlinedTextField(
                 modifier = modifier
                     .fillMaxWidth()
-                    .menuAnchor(),
+                    .menuAnchor(androidx.compose.material3.ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled = true),
                 value = audioQualityText,
                 onValueChange = {},
                 readOnly = true,
@@ -145,7 +145,7 @@ fun AudioQuickSettingsDialog(onDismissRequest: () -> Unit) {
             OutlinedTextField(
                 modifier = modifier
                     .fillMaxWidth()
-                    .menuAnchor(),
+                    .menuAnchor(androidx.compose.material3.ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled = true),
                 value = audioFormatText,
                 onValueChange = {},
                 readOnly = true,
@@ -222,7 +222,7 @@ fun VideoQuickSettingsDialog(onDismissRequest: () -> Unit = {}) {
             OutlinedTextField(
                 modifier = modifier
                     .fillMaxWidth()
-                    .menuAnchor(),
+                    .menuAnchor(androidx.compose.material3.ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled = true),
                 value = videoResolutionText,
                 onValueChange = {},
                 readOnly = true,
@@ -261,7 +261,7 @@ fun VideoQuickSettingsDialog(onDismissRequest: () -> Unit = {}) {
             OutlinedTextField(
                 modifier = modifier
                     .fillMaxWidth()
-                    .menuAnchor(),
+                    .menuAnchor(androidx.compose.material3.ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled = true),
                 value = videoFormatText,
                 onValueChange = {},
                 readOnly = true,

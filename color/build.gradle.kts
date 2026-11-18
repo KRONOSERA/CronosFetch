@@ -6,6 +6,7 @@ plugins {
 
 kotlin {
     jvmToolchain(17)
+    compilerOptions { allWarningsAsErrors.set(true) }
 }
 android {
     compileSdk = 36

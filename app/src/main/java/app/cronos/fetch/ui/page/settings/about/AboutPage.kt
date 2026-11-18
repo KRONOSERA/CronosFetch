@@ -3,10 +3,9 @@ package app.cronos.fetch.ui.page.settings.about
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.text.ClickableText
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.ContactSupport
+import androidx.compose.material.icons.automirrored.outlined.ContactSupport
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.NewReleases
@@ -26,7 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalClipboardManager
+import app.cronos.fetch.util.ClipboardAccess
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
@@ -35,7 +34,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.UrlAnnotation
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
@@ -69,7 +67,7 @@ fun AboutPage(
         rememberTopAppBarState(),
         canScroll = { true })
     val context = LocalContext.current
-    val clipboardManager = LocalClipboardManager.current
+    val clipboardManager = ClipboardAccess
 //    val configuration = LocalConfiguration.current
 //    val screenDensity = configuration.densityDpi / 160f
 //    val screenHeight = (configuration.screenHeightDp.toFloat() * screenDensity).roundToInt()
@@ -121,7 +119,7 @@ fun AboutPage(
                 PreferenceItem(
                     title = stringResource(R.string.github_issue),
                     description = stringResource(R.string.github_issue_desc),
-                    icon = Icons.Outlined.ContactSupport,
+                    icon = Icons.AutoMirrored.Outlined.ContactSupport,
                 ) { openUrl(githubIssueUrl) }
             }
             item {
@@ -167,63 +165,5 @@ fun AboutPage(
             }
         }
     })
-}
-
-@OptIn(ExperimentalTextApi::class)
-@Composable
-@Preview
-fun AutoUpdateUnavailableDialog(onDismissRequest: () -> Unit = {}) {
-    val uriHandler = LocalUriHandler.current
-    val hapticFeedback = LocalHapticFeedback.current
-    val hyperLinkText = stringResource(id = R.string.switch_to_github_builds)
-    val text = stringResource(
-        id = R.string.auto_update_disabled_msg,
-        "F-Droid", hyperLinkText
-    )
-
-    val annotatedString = buildAnnotatedString {
-        append(text)
-        val startIndex = text.indexOf(hyperLinkText)
-        val endIndex = startIndex + hyperLinkText.length
-        addUrlAnnotation(
-            UrlAnnotation("https://github.com/JunkFood02/Seal/releases/latest"),
-            start = startIndex,
-            end = endIndex
-        )
-        addStyle(
-            SpanStyle(
-                color = MaterialTheme.colorScheme.tertiary,
-                textDecoration = TextDecoration.Underline,
-            ), start = startIndex,
-            end = endIndex
-        )
-
-    }
-    AlertDialog(
-        onDismissRequest = onDismissRequest,
-        confirmButton = {
-            ConfirmButton(stringResource(id = R.string.got_it)) {
-                onDismissRequest()
-            }
-        },
-        icon = { Icon(Icons.Outlined.UpdateDisabled, null) },
-        title = {
-            Text(
-                text = stringResource(id = R.string.feature_unavailable),
-                textAlign = TextAlign.Center
-            )
-        },
-        text = {
-            ClickableText(
-                text = annotatedString,
-                onClick = { index ->
-                    annotatedString.getUrlAnnotations(index, index).firstOrNull()?.let {
-                        hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
-                        uriHandler.openUri(it.item.url)
-                    }
-                },
-                style = MaterialTheme.typography.bodyMedium.copy(MaterialTheme.colorScheme.onSurfaceVariant)
-            )
-        })
 }
 

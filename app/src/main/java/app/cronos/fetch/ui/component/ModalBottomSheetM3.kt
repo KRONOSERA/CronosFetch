@@ -13,6 +13,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,11 +27,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun SealModalBottomSheet(
     modifier: Modifier = Modifier,
-    sheetState: SheetState = SheetState(
-        skipPartiallyExpanded = true,
-        density = LocalDensity.current,
-        initialValue = SheetValue.Hidden
-    ),
+    sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     onDismissRequest: () -> Unit,
     horizontalPadding: PaddingValues = PaddingValues(horizontal = 28.dp),
     content: @Composable ColumnScope.() -> Unit = {},
@@ -39,7 +36,7 @@ fun SealModalBottomSheet(
         modifier = modifier,
         onDismissRequest = onDismissRequest,
         sheetState = sheetState,
-        windowInsets = WindowInsets(0.dp, 0.dp, 0.dp, 0.dp),
+        contentWindowInsets = { WindowInsets(0.dp, 0.dp, 0.dp, 0.dp) },
     ) {
         Column(modifier = Modifier.padding(paddingValues = horizontalPadding)) {
             content()

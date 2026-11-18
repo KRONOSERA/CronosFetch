@@ -206,7 +206,7 @@ private fun LanguagePageImpl(
 @Composable
 private fun LanguagePagePreview() {
     var language by remember {
-        mutableStateOf(Locale.JAPANESE)
+        mutableStateOf<Locale>(Locale.JAPANESE)
     }
     val map = setOf(Locale.forLanguageTag("zh"))
     SealTheme {
@@ -216,7 +216,7 @@ private fun LanguagePagePreview() {
             onNavigateToSystemLocaleSettings = { /*TODO*/ },
             selectedLocale = language
         ) {
-            language = it
+            language = it ?: Locale.getDefault()
         }
     }
 }

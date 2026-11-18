@@ -51,7 +51,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
-import com.google.accompanist.pager.HorizontalPagerIndicator
+import app.cronos.fetch.ui.component.PagerIndicator
 import com.google.android.material.color.DynamicColors
 import app.cronos.fetch.R
 import app.cronos.fetch.ui.common.LocalDarkTheme
@@ -179,7 +179,7 @@ fun AppearancePreferences(
                     }
                 }
 
-                HorizontalPagerIndicator(pagerState = pagerState,
+                PagerIndicator(pagerState = pagerState,
                     pageCount = pageCount,
                     modifier = Modifier
                         .clearAndSetSemantics { }

@@ -14,9 +14,9 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.PlaylistAdd
+import androidx.compose.material.icons.automirrored.outlined.PlaylistAdd
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.Divider
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -116,7 +116,7 @@ fun PlaylistSelectionPage(onNavigateBack: () -> Unit = {}) {
                     .navigationBarsPadding(),
                 verticalArrangement = Arrangement.Center
             ) {
-                Divider(modifier = Modifier.fillMaxWidth())
+                HorizontalDivider(modifier = Modifier.fillMaxWidth())
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Row(
                         modifier = Modifier.selectable(selected = selectedItems.size == playlistCount && selectedItems.size != 0,
@@ -145,7 +145,7 @@ fun PlaylistSelectionPage(onNavigateBack: () -> Unit = {}) {
                     IconButton(modifier = Modifier.padding(end = 4.dp),
                         onClick = { showDialog = true }) {
                         Icon(
-                            imageVector = Icons.Outlined.PlaylistAdd,
+                            imageVector = Icons.AutoMirrored.Outlined.PlaylistAdd,
                             contentDescription = stringResource(
                                 R.string.download_range_selection
                             )
@@ -170,7 +170,7 @@ fun PlaylistSelectionPage(onNavigateBack: () -> Unit = {}) {
                 itemsIndexed(items = playlistInfo.entries ?: emptyList()) { _index, entry ->
                     val index = _index + 1
                     TooltipBox(state = rememberTooltipState(),
-                        positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
+                        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(androidx.compose.material3.TooltipAnchorPosition.Above),
                         tooltip = {
                             PlainTooltip {
                                 Text(text = entry.title ?: index.toString())
