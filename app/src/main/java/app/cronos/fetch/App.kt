@@ -74,7 +74,7 @@ class App : Application() {
             this, CrashReportActivity::class.java
         ).setAction("$packageName.error_report").apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK
-            putExtra("error_report", getVersionReport() + "\n" + SafeDiagnostics.error(th))
+            putExtra("error_report", SafeDiagnostics.redact(getVersionReport() + "\n" + SafeDiagnostics.error(th)))
         })
     }
 

@@ -118,7 +118,7 @@ object Downloader {
 
 
         fun onCopyLog(clipboardManager: ClipboardAccess) {
-            clipboardManager.setText(AnnotatedString(output))
+            clipboardManager.setText(AnnotatedString(SafeDiagnostics.redact(output)))
         }
 
 
@@ -130,7 +130,7 @@ object Downloader {
 
 
         fun onCopyError(clipboardManager: ClipboardAccess) {
-            clipboardManager.setText(AnnotatedString(currentLine))
+            clipboardManager.setText(AnnotatedString(SafeDiagnostics.redact(currentLine)))
             ToastUtil.makeToast(R.string.error_copied)
         }
 

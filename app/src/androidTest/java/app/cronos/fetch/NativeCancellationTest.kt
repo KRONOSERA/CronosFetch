@@ -29,7 +29,11 @@ class NativeCancellationTest {
             val deadline = android.os.SystemClock.elapsedRealtime() + 10000L
             while (runCatching { process.exitValue() }.isFailure && android.os.SystemClock.elapsedRealtime() < deadline) Thread.sleep(100)
             assertTrue("The parent process survived cancellation", runCatching { process.exitValue() }.isSuccess)
-            val childCommand = runCatching { File("/proc/$child/cmdline").readText() }.getOrDefault("")
+            var childCommand = runCatching { File("/proc/$child/cmdline").readText() }.getOrDefault("")
+            while (childCommand.contains("libpython.so") && android.os.SystemClock.elapsedRealtime() < deadline) {
+                Thread.sleep(100)
+                childCommand = runCatching { File("/proc/$child/cmdline").readText() }.getOrDefault("")
+            }
             assertFalse("The native child survived cancellation", childCommand.contains("libpython.so"))
         } finally { process.destroy() }
     }

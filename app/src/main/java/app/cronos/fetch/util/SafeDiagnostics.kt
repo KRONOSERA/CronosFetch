@@ -8,10 +8,10 @@ object SafeDiagnostics {
 
     fun redact(value: String): String = url.replace(header.replace(value, "[header redacted]"), "[URL redacted]")
 
-    fun error(failure: Throwable): String = buildString {
+    fun error(failure: Throwable): String = redact(buildString {
         appendLine(failure.javaClass.simpleName)
         failure.stackTrace.take(15).forEach { appendLine(it.toString()) }
-    }
+    })
 
     fun report(failure: Throwable) {
         Log.w("CronosFetch", error(failure))

@@ -18,4 +18,12 @@ class DiagnosticsTest {
         assertFalse(report.contains("secret"))
         assertFalse(report.contains("hidden"))
     }
+    @Test fun redactsUnexpectedSourceFileNamesInStackFrames() {
+        val failure = IllegalStateException().apply {
+            stackTrace = arrayOf(StackTraceElement("Generated", "parse", "https://example.invalid/file?secret=1", 1))
+        }
+        assertFalse(SafeDiagnostics.error(failure).contains("secret"))
+        assertFalse(SafeDiagnostics.error(failure).contains("https://"))
+    }
+
 }

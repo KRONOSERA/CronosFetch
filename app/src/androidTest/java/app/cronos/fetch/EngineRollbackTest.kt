@@ -29,4 +29,18 @@ class EngineRollbackTest {
         EngineProbe.verify(context, copy)
         assertEquals(before, VerifiedEngineFile.sha256(source))
     }
+    @Test fun thePackagedQuickJsEvaluatesAnExpression() {
+        EngineReady.await()
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val process = ProcessBuilder(File(context.applicationInfo.nativeLibraryDir, "libqjs.so").path,
+            "-e", "console.log(1 + 1)").redirectErrorStream(true).apply {
+            environment()["LD_LIBRARY_PATH"] = context.applicationInfo.nativeLibraryDir
+        }.start()
+        try {
+            val output = process.inputStream.bufferedReader().use { it.readText() }.trim()
+            assertEquals(0, process.waitFor())
+            assertEquals("2", output)
+        } finally { process.destroy() }
+    }
+
 }
