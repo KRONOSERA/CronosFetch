@@ -7,6 +7,7 @@ name: Build Scarecrow ARM64
     - build/scarecrow-arm64
     paths:
     - Scarecrow-Source.zip
+    - .github/workflows/build-scarecrow-arm64.yml
   workflow_dispatch: {}
 permissions:
   contents: read
@@ -174,7 +175,7 @@ jobs:
   device:
     name: Exercise the application on Android 16
     runs-on: ubuntu-24.04
-    timeout-minutes: '40'
+    timeout-minutes: 40
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       with:
