@@ -1,0 +1,109 @@
+# Modifications Copyright (c) 2026 KRONOSERA
+# 2026-11-22: Build and verify the private Scarecrow ARM64 development APK.
+name: Build Scarecrow ARM64
+
+on:
+  push:
+    branches: [build/scarecrow-arm64]
+    paths:
+      - Scarecrow-Source.zip
+      - .github/workflows/build-scarecrow-arm64.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify source archive and Git tree
+        run: |
+          echo '57aae49819b80f560ea0158fe51a3ef4fee2267b07b990ea1c18419b064c37ea  Scarecrow-Source.zip' | sha256sum --check
+          unzip -q Scarecrow-Source.zip 'Scarecrow/*'
+          git -C Scarecrow init -q
+          git -C Scarecrow add --force .
+          test "$(git -C Scarecrow write-tree)" = a148b83f3177d2a9f215d493b90bf4a73bfb85ab
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;35.0.0'
+      - name: Assemble ARM64 debug APK
+        working-directory: Scarecrow
+        run: ./gradlew --console=plain :app:assembleDebug -PnoSplits -PABI_FILTERS=arm64-v8a
+      - name: Select and inspect ARM64 package
+        shell: python
+        run: |
+          import json
+          import shutil
+          import zipfile
+          from pathlib import Path
+
+          base = Path("Scarecrow/app/build/outputs/apk/debug")
+          metadata = json.loads((base / "output-metadata.json").read_text())
+          assert metadata["applicationId"] == "app.kronosera.scarecrow.debug", metadata
+          [entry] = metadata["elements"]
+          assert entry["versionName"] == "0.1.0-debug", entry
+          apk = base / entry["outputFile"]
+          with zipfile.ZipFile(apk) as archive:
+              abis = {n.split("/")[1] for n in archive.namelist()
+                      if n.startswith("lib/") and n.endswith(".so")}
+          assert abis == {"arm64-v8a"}, abis
+          output = Path("apk-output")
+          output.mkdir()
+          shutil.copyfile(apk, output / "Scarecrow-0.1.0-arm64-debug.apk")
+      - name: Verify Android signature, alignment and package metadata
+        working-directory: apk-output
+        run: |
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          apk=Scarecrow-0.1.0-arm64-debug.apk
+          "$tools/apksigner" verify --verbose --print-certs "$apk" | tee signature.txt
+          "$tools/zipalign" -c -P 16 4 "$apk"
+          "$tools/aapt" dump badging "$apk" > badging.txt
+          grep -F "package: name='app.kronosera.scarecrow.debug'" badging.txt
+          grep -F "native-code: 'arm64-v8a'" badging.txt
+          sha256sum "$apk" | tee SHA256SUMS
+      - name: Save installable APK and verification
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: Scarecrow-ARM64
+          path: apk-output/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Run unit tests, lint and compile UI tests
+        working-directory: Scarecrow
+        run: ./gradlew --console=plain --continue testDebugUnitTest lintDebug :app:assembleDebugAndroidTest -PnoSplits -PABI_FILTERS=arm64-v8a
+      - name: Enable emulator acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run Android 36 UI tests
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 36
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          working-directory: Scarecrow
+          script: ./gradlew --console=plain :app:connectedDebugAndroidTest -PnoSplits -PABI_FILTERS=x86_64
+      - name: Save test reports
+        if: always()
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: Scarecrow-test-reports
+          path: |
+            Scarecrow/app/build/reports/
+            Scarecrow/app/build/test-results/
+            Scarecrow/app/build/outputs/androidTest-results/
+            Scarecrow/color/build/reports/
+          if-no-files-found: ignore
+          retention-days: 7
