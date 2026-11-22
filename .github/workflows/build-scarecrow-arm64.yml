@@ -1,109 +1,249 @@
 # Modifications Copyright (c) 2026 KRONOSERA
-# 2026-11-22: Build and verify the private Scarecrow ARM64 development APK.
+# 2026-11-22: Verify the source, publish the signed APK and report on the device and lint runs independently.
 name: Build Scarecrow ARM64
-
-on:
+'on':
   push:
-    branches: [build/scarecrow-arm64]
+    branches:
+    - build/scarecrow-arm64
     paths:
-      - Scarecrow-Source.zip
-      - .github/workflows/build-scarecrow-arm64.yml
-  workflow_dispatch:
-
+    - Scarecrow-Source.zip
+  workflow_dispatch: {}
 permissions:
   contents: read
-
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 55
+    timeout-minutes: 36
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Verify source archive and Git tree
-        run: |
-          echo '57aae49819b80f560ea0158fe51a3ef4fee2267b07b990ea1c18419b064c37ea  Scarecrow-Source.zip' | sha256sum --check
-          unzip -q Scarecrow-Source.zip 'Scarecrow/*'
-          git -C Scarecrow init -q
-          git -C Scarecrow add --force .
-          test "$(git -C Scarecrow write-tree)" = a148b83f3177d2a9f215d493b90bf4a73bfb85ab
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: '17'
-      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
-        with:
-          packages: 'platform-tools platforms;android-36 build-tools;35.0.0'
-      - name: Assemble ARM64 debug APK
-        working-directory: Scarecrow
-        run: ./gradlew --console=plain :app:assembleDebug -PnoSplits -PABI_FILTERS=arm64-v8a
-      - name: Select and inspect ARM64 package
-        shell: python
-        run: |
-          import json
-          import shutil
-          import zipfile
-          from pathlib import Path
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: 'false'
+    - name: Verify source archive and Git tree
+      run: |
+        echo 'fe43915ac9136465ed767f812262ed07a2b22ed92af1b3ee248c5a8680e344e2  Scarecrow-Source.zip' | sha256sum --check
+        unzip -q Scarecrow-Source.zip 'Scarecrow/*'
+        git -C Scarecrow init -q
+        git -C Scarecrow add --force .
+        test "$(git -C Scarecrow write-tree)" = b6fdd72aad59a11a66901ce04c60782d3e2c6b1b
+    - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+      with:
+        distribution: temurin
+        java-version: '17'
+    - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
+      with:
+        packages: platform-tools platforms;android-36 build-tools;35.0.0
+    - name: Assemble ARM64 debug APK
+      working-directory: Scarecrow
+      run: ./gradlew --console=plain :app:assembleDebug -PnoSplits -PABI_FILTERS=arm64-v8a
+    - name: Select and inspect ARM64 package
+      shell: python
+      run: |
+        import json
+        import shutil
+        import zipfile
+        from pathlib import Path
 
-          base = Path("Scarecrow/app/build/outputs/apk/debug")
-          metadata = json.loads((base / "output-metadata.json").read_text())
-          assert metadata["applicationId"] == "app.kronosera.scarecrow.debug", metadata
-          [entry] = metadata["elements"]
-          assert entry["versionName"] == "0.1.0-debug", entry
-          apk = base / entry["outputFile"]
-          with zipfile.ZipFile(apk) as archive:
-              abis = {n.split("/")[1] for n in archive.namelist()
-                      if n.startswith("lib/") and n.endswith(".so")}
-          assert abis == {"arm64-v8a"}, abis
-          output = Path("apk-output")
-          output.mkdir()
-          shutil.copyfile(apk, output / "Scarecrow-0.1.0-arm64-debug.apk")
-      - name: Verify Android signature, alignment and package metadata
-        working-directory: apk-output
-        run: |
-          tools="$ANDROID_HOME/build-tools/35.0.0"
-          apk=Scarecrow-0.1.0-arm64-debug.apk
-          "$tools/apksigner" verify --verbose --print-certs "$apk" | tee signature.txt
-          "$tools/zipalign" -c -P 16 4 "$apk"
-          "$tools/aapt" dump badging "$apk" > badging.txt
-          grep -F "package: name='app.kronosera.scarecrow.debug'" badging.txt
-          grep -F "native-code: 'arm64-v8a'" badging.txt
-          sha256sum "$apk" | tee SHA256SUMS
-      - name: Save installable APK and verification
-        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
-        with:
-          name: Scarecrow-ARM64
-          path: apk-output/
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 7
-      - name: Run unit tests, lint and compile UI tests
+        base = Path("Scarecrow/app/build/outputs/apk/debug")
+        metadata = json.loads((base / "output-metadata.json").read_text())
+        assert metadata["applicationId"] == "app.kronosera.scarecrow.debug", metadata
+        [entry] = metadata["elements"]
+        assert entry["versionName"] == "0.1.0-debug", entry
+        apk = base / entry["outputFile"]
+        with zipfile.ZipFile(apk) as archive:
+            abis = {n.split("/")[1] for n in archive.namelist()
+                    if n.startswith("lib/") and n.endswith(".so")}
+        assert abis == {"arm64-v8a"}, abis
+        output = Path("apk-output")
+        output.mkdir()
+        shutil.copyfile(apk, output / "Scarecrow-0.1.0-arm64-debug.apk")
+    - name: Verify Android signature, alignment and package metadata
+      working-directory: apk-output
+      run: |
+        tools="$ANDROID_HOME/build-tools/35.0.0"
+        apk=Scarecrow-0.1.0-arm64-debug.apk
+        "$tools/apksigner" verify --verbose --print-certs "$apk" | tee signature.txt
+        "$tools/zipalign" -c -P 16 4 "$apk"
+        "$tools/aapt" dump badging "$apk" > badging.txt
+        grep -F "package: name='app.kronosera.scarecrow.debug'" badging.txt
+        grep -F "native-code: 'arm64-v8a'" badging.txt
+        sha256sum "$apk" | tee SHA256SUMS
+    - name: Offer the signed APK as a direct download
+      uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+      with:
+        path: apk-output/Scarecrow-0.1.0-arm64-debug.apk
+        archive: false
+        retention-days: 90
+        if-no-files-found: error
+    - name: Run unit tests and compile instrumentation tests
+      working-directory: Scarecrow
+      run: ./gradlew --console=plain --continue testDebugUnitTest :app:assembleDebugAndroidTest -PnoSplits -PABI_FILTERS=arm64-v8a
+    - name: Run strict Android lint
+      id: lint
+      working-directory: Scarecrow
+      continue-on-error: true
+      run: ./gradlew --console=plain lintDebug -PnoSplits -PABI_FILTERS=arm64-v8a
+    - name: Summarize APK, unit tests and lint findings
+      shell: python
+      run: |
+        import collections
+        import hashlib
+        import io
+        import os
+        import struct
+        import xml.etree.ElementTree as ET
+        import zipfile
+        from pathlib import Path
+
+        apk = Path("apk-output", os.environ["APK_NAME"])
+        lines = ["## Verified ARM64 APK", "", f"{apk.stat().st_size:,} bytes",
+                 "", "SHA-256: " + hashlib.file_digest(apk.open("rb"), "sha256").hexdigest()]
+        tests = [ET.parse(p).getroot() for p in Path("Scarecrow/app/build/test-results").rglob("TEST-*.xml")]
+        totals = {key: sum(int(s.get(key, 0)) for s in tests)
+                  for key in ("tests", "failures", "errors", "skipped")}
+        lines += ["", "## JVM unit tests", "", str(totals)]
+        reports = list(Path("Scarecrow").glob("*/build/reports/lint-results-*.xml"))
+        lines += ["", "## Android lint", ""]
+        for report in sorted(reports):
+            grouped = collections.defaultdict(list)
+            for issue in ET.parse(report).getroot().findall("issue"):
+                loc = issue.find("location")
+                where = "" if loc is None else loc.get("file","") + ":" + loc.get("line","")
+                grouped[issue.get("id")].append((where, issue.get("message","")))
+            lines.append(f"### {report.as_posix()} ({sum(map(len,grouped.values()))} findings)")
+            for rule, found in sorted(grouped.items()):
+                lines.append(f"- **{rule}** ({len(found)})")
+                for where, message in found:
+                    lines.append(f"  - {where} — {message}")
+        under = []
+        seen = []
+        def inspect(name, binary):
+            if not binary.startswith(b"\x7fELF\x02\x01"):
+                return
+            start = struct.unpack_from("<Q",binary,32)[0]
+            size,count = struct.unpack_from("<HH",binary,54)
+            segments = []
+            for i in range(count):
+                pos = start + i * size
+                if struct.unpack_from("<I",binary,pos)[0] == 1:
+                    segments.append(struct.unpack_from("<Q",binary,pos+48)[0])
+            if segments:
+                seen.append(name)
+                if min(segments) < 16384:
+                    under.append(f"{name} ({min(segments)} bytes)")
+        with zipfile.ZipFile(apk) as z:
+            for name in z.namelist():
+                if not name.startswith("lib/arm64-v8a/") or not name.endswith(".so"):
+                    continue
+                data = z.read(name)
+                if data.startswith(b"PK\x03\x04"):
+                    with zipfile.ZipFile(io.BytesIO(data)) as nested:
+                        for entry in nested.infolist():
+                            with nested.open(entry) as stream:
+                                prefix = stream.read(4)
+                                if prefix == b"\x7fELF":
+                                    inspect(name + "!/" + entry.filename, prefix + stream.read())
+                else:
+                    inspect(name,data)
+        lines += ["", "## ARM64 ELF segment alignment", "",
+                  f"Checked {len(seen)} ELF files, {len(under)} below 16 KB.", *under]
+        print("\n".join(lines))
+        with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as dest:
+            print("\n".join(lines),file=dest)
+      if: always() && hashFiles('apk-output/*.apk') != ''
+    - name: Save test reports
+      if: always()
+      uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+      with:
+        name: Scarecrow-test-reports
+        path: |
+          Scarecrow/app/build/reports/
+          Scarecrow/app/build/test-results/
+          Scarecrow/app/build/outputs/androidTest-results/
+          Scarecrow/color/build/reports/
+          apk-output/signature.txt
+          apk-output/SHA256SUMS
+          apk-output/badging.txt
+        if-no-files-found: ignore
+        retention-days: '7'
+    - name: Report strict lint status
+      if: always() && steps.lint.outcome == 'failure'
+      run: |
+        echo "Strict lint failed. See the full lint findings in the job summary."
+        exit 1
+    name: Build and verify the ARM64 APK
+  device:
+    name: Exercise the application on Android 16
+    runs-on: ubuntu-24.04
+    timeout-minutes: '40'
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: 'false'
+    - name: Verify and extract the application
+      run: |
+        echo 'fe43915ac9136465ed767f812262ed07a2b22ed92af1b3ee248c5a8680e344e2  Scarecrow-Source.zip' | sha256sum --check
+        unzip -q Scarecrow-Source.zip 'Scarecrow/*'
+    - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+      with:
+        distribution: temurin
+        java-version: '17'
+    - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
+      with:
+        packages: platform-tools platforms;android-36 build-tools;35.0.0
+    - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
+      with:
+        cache-read-only: 'true'
+    - name: Compile the emulator and test packages
+      working-directory: Scarecrow
+      run: ./gradlew --console=plain :app:assembleDebug :app:assembleDebugAndroidTest -PnoSplits -PABI_FILTERS=x86_64
+    - name: Enable emulator acceleration
+      run: |
+        echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+        sudo udevadm control --reload-rules
+        sudo udevadm trigger --name-match=kvm
+    - name: Execute the Android instrumentation suite
+      uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+      with:
+        api-level: '36'
+        arch: x86_64
+        target: google_apis
+        disable-animations: 'true'
         working-directory: Scarecrow
-        run: ./gradlew --console=plain --continue testDebugUnitTest lintDebug :app:assembleDebugAndroidTest -PnoSplits -PABI_FILTERS=arm64-v8a
-      - name: Enable emulator acceleration
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-      - name: Run Android 36 UI tests
-        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
-        with:
-          api-level: 36
-          arch: x86_64
-          target: google_apis
-          disable-animations: true
-          working-directory: Scarecrow
-          script: ./gradlew --console=plain :app:connectedDebugAndroidTest -PnoSplits -PABI_FILTERS=x86_64
-      - name: Save test reports
-        if: always()
-        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
-        with:
-          name: Scarecrow-test-reports
-          path: |
-            Scarecrow/app/build/reports/
-            Scarecrow/app/build/test-results/
-            Scarecrow/app/build/outputs/androidTest-results/
-            Scarecrow/color/build/reports/
-          if-no-files-found: ignore
-          retention-days: 7
+        script: |
+          adb shell getconf PAGE_SIZE
+          ./gradlew --console=plain :app:connectedDebugAndroidTest -PnoSplits -PABI_FILTERS=x86_64
+    - name: Summarize device tests
+      if: always()
+      shell: python
+      run: |
+        import os
+        from pathlib import Path
+        from xml.etree import ElementTree as ET
+        lines = ["## Android 16 instrumentation results", ""]
+        files = sorted(Path("Scarecrow/app/build/outputs/androidTest-results").rglob("TEST-*.xml"))
+        if not files:
+            lines.append("No instrumentation result XML was produced.")
+        for file in files:
+            suite = ET.parse(file).getroot()
+            lines.append(str({k:suite.get(k) for k in ("tests","failures","errors","skipped")}))
+            for case in suite.iter("testcase"):
+                status = next((tag for tag in ("failure","error","skipped") if case.find(tag) is not None), "pass")
+                lines.append(f"- {case.get('classname')}.{case.get('name')}: {status}")
+                if status in ("failure","error"):
+                    lines.append(case.find(status).get("message","")[:800])
+        msg = "\n".join(lines)
+        print(msg)
+        with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as dest:
+            print(msg,file=dest)
+    - name: Save device test results
+      if: always()
+      uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+      with:
+        name: Scarecrow-Android-16-tests
+        path: |
+          Scarecrow/app/build/outputs/androidTest-results/
+          Scarecrow/app/build/reports/androidTests/
+        if-no-files-found: ignore
+        retention-days: '7'
+env:
+  APK_NAME: Scarecrow-0.1.0-arm64-debug.apk
