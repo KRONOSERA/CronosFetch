@@ -21,11 +21,11 @@ jobs:
         persist-credentials: 'false'
     - name: Verify source archive and Git tree
       run: |
-        echo '3b054dfdddd76b6e1abc77334cc343c65a3f93ed77260d999beaa695e63b4b15  Scarecrow-Source.zip' | sha256sum --check
+        echo 'dc29ffbcb035b84beadf4cdc98007821d9a96716f857d8921a301371a978da89  Scarecrow-Source.zip' | sha256sum --check
         unzip -q Scarecrow-Source.zip 'Scarecrow/*'
         git -C Scarecrow init -q
         git -C Scarecrow add --force .
-        test "$(git -C Scarecrow write-tree)" = 75226b54efad59498d390b667e6e28830c6da8cb
+        test "$(git -C Scarecrow write-tree)" = 82129c699336411cd2683831e893ed88c2d81959
     - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
       with:
         distribution: temurin
@@ -242,7 +242,7 @@ jobs:
         persist-credentials: 'false'
     - name: Verify and extract the application
       run: |
-        echo '3b054dfdddd76b6e1abc77334cc343c65a3f93ed77260d999beaa695e63b4b15  Scarecrow-Source.zip' | sha256sum --check
+        echo 'dc29ffbcb035b84beadf4cdc98007821d9a96716f857d8921a301371a978da89  Scarecrow-Source.zip' | sha256sum --check
         unzip -q Scarecrow-Source.zip 'Scarecrow/*'
     - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
       with:
