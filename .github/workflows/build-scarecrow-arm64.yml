@@ -4,7 +4,7 @@ name: Build Scarecrow ARM64
 'on':
   push:
     branches:
-    - build/scarecrow-arm64
+    - build/scarecrow-0.2
     paths:
     - Scarecrow-Source.zip
     - .github/workflows/build-scarecrow-arm64.yml
@@ -21,11 +21,11 @@ jobs:
         persist-credentials: 'false'
     - name: Verify source archive and Git tree
       run: |
-        echo 'fe43915ac9136465ed767f812262ed07a2b22ed92af1b3ee248c5a8680e344e2  Scarecrow-Source.zip' | sha256sum --check
+        echo 'f5a831bd44622ea32594967b94e5e9051185bee00651e12f8b695dfafd409ac9  Scarecrow-Source.zip' | sha256sum --check
         unzip -q Scarecrow-Source.zip 'Scarecrow/*'
         git -C Scarecrow init -q
         git -C Scarecrow add --force .
-        test "$(git -C Scarecrow write-tree)" = b6fdd72aad59a11a66901ce04c60782d3e2c6b1b
+        test "$(git -C Scarecrow write-tree)" = ff8d5e869e26effc60fdae55adaf081daeba65db
     - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
       with:
         distribution: temurin
@@ -48,7 +48,7 @@ jobs:
         metadata = json.loads((base / "output-metadata.json").read_text())
         assert metadata["applicationId"] == "app.kronosera.scarecrow.debug", metadata
         [entry] = metadata["elements"]
-        assert entry["versionName"] == "0.1.0-debug", entry
+        assert entry["versionName"] == "0.2.0-debug", entry
         apk = base / entry["outputFile"]
         with zipfile.ZipFile(apk) as archive:
             abis = {n.split("/")[1] for n in archive.namelist()
@@ -56,12 +56,12 @@ jobs:
         assert abis == {"arm64-v8a"}, abis
         output = Path("apk-output")
         output.mkdir()
-        shutil.copyfile(apk, output / "Scarecrow-0.1.0-arm64-debug.apk")
+        shutil.copyfile(apk, output / "Scarecrow-0.2.0-arm64-debug.apk")
     - name: Verify Android signature, alignment and package metadata
       working-directory: apk-output
       run: |
         tools="$ANDROID_HOME/build-tools/35.0.0"
-        apk=Scarecrow-0.1.0-arm64-debug.apk
+        apk=Scarecrow-0.2.0-arm64-debug.apk
         "$tools/apksigner" verify --verbose --print-certs "$apk" | tee signature.txt
         "$tools/zipalign" -c -P 16 4 "$apk"
         "$tools/aapt" dump badging "$apk" > badging.txt
@@ -71,7 +71,7 @@ jobs:
     - name: Offer the signed APK as a direct download
       uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
       with:
-        path: apk-output/Scarecrow-0.1.0-arm64-debug.apk
+        path: apk-output/Scarecrow-0.2.0-arm64-debug.apk
         archive: false
         retention-days: 90
         if-no-files-found: error
@@ -182,7 +182,7 @@ jobs:
         persist-credentials: 'false'
     - name: Verify and extract the application
       run: |
-        echo 'fe43915ac9136465ed767f812262ed07a2b22ed92af1b3ee248c5a8680e344e2  Scarecrow-Source.zip' | sha256sum --check
+        echo 'f5a831bd44622ea32594967b94e5e9051185bee00651e12f8b695dfafd409ac9  Scarecrow-Source.zip' | sha256sum --check
         unzip -q Scarecrow-Source.zip 'Scarecrow/*'
     - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
       with:
@@ -247,4 +247,4 @@ jobs:
         if-no-files-found: ignore
         retention-days: '7'
 env:
-  APK_NAME: Scarecrow-0.1.0-arm64-debug.apk
+  APK_NAME: Scarecrow-0.2.0-arm64-debug.apk
