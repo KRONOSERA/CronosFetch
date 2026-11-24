@@ -21,11 +21,11 @@ jobs:
         persist-credentials: 'false'
     - name: Verify source archive and Git tree
       run: |
-        echo 'f5a831bd44622ea32594967b94e5e9051185bee00651e12f8b695dfafd409ac9  Scarecrow-Source.zip' | sha256sum --check
+        echo '3b054dfdddd76b6e1abc77334cc343c65a3f93ed77260d999beaa695e63b4b15  Scarecrow-Source.zip' | sha256sum --check
         unzip -q Scarecrow-Source.zip 'Scarecrow/*'
         git -C Scarecrow init -q
         git -C Scarecrow add --force .
-        test "$(git -C Scarecrow write-tree)" = ff8d5e869e26effc60fdae55adaf081daeba65db
+        test "$(git -C Scarecrow write-tree)" = 75226b54efad59498d390b667e6e28830c6da8cb
     - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
       with:
         distribution: temurin
@@ -151,6 +151,66 @@ jobs:
         with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as dest:
             print("\n".join(lines),file=dest)
       if: always() && hashFiles('apk-output/*.apk') != ''
+    - name: Compare with the 0.1.0 signing certificate
+      id: upgrade
+      shell: python
+      run: |
+        import os
+        import re
+        from pathlib import Path
+        [current] = re.findall(r"^Signer #1 certificate SHA-256 digest: ([0-9a-f]{64})$", Path("apk-output/signature.txt").read_text(), re.M)
+        prior = "f9617befcc77724b60d91ca484ee2c5af668ca7748cea6550fd603c8779574c8"
+        matches = current == prior
+        with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+            print(f"same_signer={str(matches).lower()}", file=out)
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
+            print(f"0.1.0 signer matches this build: {matches}. Current certificate SHA-256: {current}", file=out)
+    - name: Build separately installable preview when the certificate differs
+      if: steps.upgrade.outputs.same_signer == 'false'
+      working-directory: Scarecrow
+      run: ./gradlew --console=plain :app:assembleDebug -PnoSplits -PABI_FILTERS=arm64-v8a -PscarecrowPreview=true
+    - name: Verify preview package, certificate, ABI and checksum
+      if: steps.upgrade.outputs.same_signer == 'false'
+      shell: python
+      run: |
+        import hashlib
+        import json
+        import os
+        import re
+        import shutil
+        import subprocess
+        import zipfile
+        from pathlib import Path
+        base = Path("Scarecrow/app/build/outputs/apk/debug")
+        metadata = json.loads((base / "output-metadata.json").read_text())
+        [entry] = metadata["elements"]
+        assert metadata["applicationId"] == "app.kronosera.scarecrow.preview" and entry["versionName"] == "0.2.0-preview"
+        apk = base / entry["outputFile"]
+        with zipfile.ZipFile(apk) as z:
+            assert {n.split("/")[1] for n in z.namelist() if n.startswith("lib/") and n.endswith(".so")} == {"arm64-v8a"}
+        tools = Path(os.environ["ANDROID_HOME"]) / "build-tools/35.0.0"
+        signature = subprocess.check_output([tools/"apksigner", "verify", "--verbose", "--print-certs", apk], text=True)
+        cert_pattern = r"^Signer #1 certificate SHA-256 digest: ([0-9a-f]{64})$"
+        [preview_cert] = re.findall(cert_pattern, signature, re.M)
+        [canonical_cert] = re.findall(cert_pattern, Path("apk-output/signature.txt").read_text(), re.M)
+        assert preview_cert == canonical_cert
+        subprocess.run([tools/"zipalign", "-c", "-P", "16", "4", apk], check=True)
+        badging = subprocess.check_output([tools/"aapt", "dump", "badging", apk], text=True)
+        assert "name='app.kronosera.scarecrow.preview'" in badging.splitlines()[0] and "native-code: 'arm64-v8a'" in badging
+        dest = Path("apk-output/Scarecrow-0.2.0-arm64-preview.apk")
+        shutil.copyfile(apk, dest)
+        with dest.open("rb") as stream:
+            digest = hashlib.file_digest(stream, "sha256").hexdigest()
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
+            print(f"Side-by-side preview: {dest.stat().st_size} bytes, package {metadata['applicationId']}, version code {entry['versionCode']}, SHA-256 {digest}", file=out)
+    - name: Offer the side-by-side APK
+      if: steps.upgrade.outputs.same_signer == 'false'
+      uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+      with:
+        path: apk-output/Scarecrow-0.2.0-arm64-preview.apk
+        archive: false
+        retention-days: 90
+        if-no-files-found: error
     - name: Save test reports
       if: always()
       uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
@@ -182,7 +242,7 @@ jobs:
         persist-credentials: 'false'
     - name: Verify and extract the application
       run: |
-        echo 'f5a831bd44622ea32594967b94e5e9051185bee00651e12f8b695dfafd409ac9  Scarecrow-Source.zip' | sha256sum --check
+        echo '3b054dfdddd76b6e1abc77334cc343c65a3f93ed77260d999beaa695e63b4b15  Scarecrow-Source.zip' | sha256sum --check
         unzip -q Scarecrow-Source.zip 'Scarecrow/*'
     - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
       with:
@@ -213,6 +273,15 @@ jobs:
         script: |
           adb shell getconf PAGE_SIZE
           ./gradlew --console=plain :app:connectedDebugAndroidTest -PnoSplits -PABI_FILTERS=x86_64
+          cp app/build/outputs/apk/debug/*.apk "$RUNNER_TEMP/Scarecrow-canonical.apk"
+          ./gradlew --console=plain :app:assembleDebug -PnoSplits -PABI_FILTERS=x86_64 -PscarecrowPreview=true
+          adb install -r "$RUNNER_TEMP/Scarecrow-canonical.apk"
+          adb install -r app/build/outputs/apk/debug/*.apk
+          adb shell settings put global animator_duration_scale 1
+          adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n app.kronosera.scarecrow.preview/app.kronosera.scarecrow.MainActivity
+          adb shell pm path app.kronosera.scarecrow.debug
+          adb shell pm path app.kronosera.scarecrow.preview
+          adb shell pidof app.kronosera.scarecrow.preview
     - name: Summarize device tests
       if: always()
       shell: python
