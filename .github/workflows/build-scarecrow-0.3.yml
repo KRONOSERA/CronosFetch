@@ -1,0 +1,255 @@
+name: Scarecrow 0.3 preview
+'on':
+  push:
+    branches:
+    - build/scarecrow-0.3
+    paths:
+    - Scarecrow-0.3-source.zip
+    - Scarecrow-0.3-source.json
+    - .github/workflows/build-scarecrow-0.3.yml
+  workflow_dispatch: {}
+  schedule:
+  - cron: 17 7 * * 1
+permissions:
+  contents: read
+concurrency:
+  group: scarecrow-03-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  preview:
+    name: ARM64 package and JVM tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 42
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: 'false'
+    - name: Verify source and Git tree
+      run: |-
+        set -eu
+        echo "$(jq -er .sha256 Scarecrow-0.3-source.json)  Scarecrow-0.3-source.zip" | sha256sum -c -
+        unzip -q Scarecrow-0.3-source.zip
+        git -C Scarecrow init -q
+        git -C Scarecrow add --force .
+        test "$(git -C Scarecrow write-tree)" = "$(jq -er .tree Scarecrow-0.3-source.json)"
+    - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+      with:
+        distribution: temurin
+        java-version: '17'
+    - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
+      with:
+        packages: platform-tools platforms;android-36 build-tools;35.0.0
+    - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
+      with:
+        cache-read-only: 'true'
+    - name: Stage the official signing fixture
+      run: |-
+        set -eu
+        mkdir -p "$RUNNER_TEMP/signed-fixture"
+        cp Scarecrow/app/src/main/res/raw/ytdlp_release_key.asc "$RUNNER_TEMP/signed-fixture/public.key"
+        for asset in SHA2-256SUMS SHA2-256SUMS.sig; do
+          curl -fsSL --retry 3 "https://github.com/yt-dlp/yt-dlp/releases/download/2026.10.26/$asset" -o "$RUNNER_TEMP/signed-fixture/$asset"
+        done
+        echo "SCARECROW_SIGNED_FIXTURE=$RUNNER_TEMP/signed-fixture" >> "$GITHUB_ENV"
+    - name: Build ARM64 and run JVM tests
+      working-directory: Scarecrow
+      run: ./gradlew --console=plain :app:assembleDebug :app:testDebugUnitTest -PnoSplits -PABI_FILTERS=arm64-v8a -PscarecrowPreview=true
+    - name: Select and inspect ARM64 package
+      shell: python
+      run: |
+        import json
+        import shutil
+        import zipfile
+        from pathlib import Path
+
+        base = Path("Scarecrow/app/build/outputs/apk/debug")
+        metadata = json.loads((base / "output-metadata.json").read_text())
+        assert metadata["applicationId"] == "app.kronosera.scarecrow.preview03", metadata
+        [entry] = metadata["elements"]
+        assert entry["versionName"] == "0.3.0-preview", entry
+        assert entry["versionCode"] == 32, entry
+        apk = base / entry["outputFile"]
+        with zipfile.ZipFile(apk) as archive:
+            abis = {n.split("/")[1] for n in archive.namelist()
+                    if n.startswith("lib/") and n.endswith(".so")}
+        assert abis == {"arm64-v8a"}, abis
+        output = Path("apk-output")
+        output.mkdir()
+        shutil.copyfile(apk, output / "Scarecrow-0.3.0-arm64-preview.apk")
+    - name: Verify Android signature, alignment and package metadata
+      working-directory: apk-output
+      run: |
+        tools="$ANDROID_HOME/build-tools/35.0.0"
+        apk=Scarecrow-0.3.0-arm64-preview.apk
+        "$tools/apksigner" verify --verbose --print-certs "$apk" | tee signature.txt
+        "$tools/zipalign" -c -P 16 4 "$apk"
+        "$tools/aapt" dump badging "$apk" > badging.txt
+        grep -F "package: name='app.kronosera.scarecrow.preview03'" badging.txt
+        grep -F "native-code: 'arm64-v8a'" badging.txt
+        sha256sum "$apk" | tee SHA256SUMS
+
+        cat SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
+    - name: Offer the signed APK as a direct download
+      uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+      with:
+        path: apk-output/Scarecrow-0.3.0-arm64-preview.apk
+        archive: false
+        retention-days: 90
+        if-no-files-found: error
+    - name: Summarize JVM tests
+      if: always()
+      shell: python
+      run: |-
+        from pathlib import Path
+        import os, xml.etree.ElementTree as ET
+        with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as out:
+            cases=[case for f in Path("Scarecrow/app/build/test-results/testDebugUnitTest").glob("TEST-*.xml") for case in ET.parse(f).iter("testcase")]
+            print(f"JVM tests: {len(cases)} total; {sum(c.find('failure') is not None or c.find('error') is not None for c in cases)} failed; {sum(c.find('skipped') is not None for c in cases)} skipped", file=out)
+            for case in cases:
+                if case.find("failure") is not None: print(case.get("name"), case.find("failure").get("message","")[:500],file=out)
+    - name: Save Scarecrow-03-JVM-signature
+      if: always()
+      uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+      with:
+        name: Scarecrow-03-JVM-signature
+        path: |-
+          Scarecrow/app/build/test-results/testDebugUnitTest/
+          apk-output/signature.txt
+          apk-output/SHA256SUMS
+        if-no-files-found: ignore
+  device:
+    name: Android 16 device tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 42
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: 'false'
+    - name: Verify source and Git tree
+      run: |-
+        set -eu
+        echo "$(jq -er .sha256 Scarecrow-0.3-source.json)  Scarecrow-0.3-source.zip" | sha256sum -c -
+        unzip -q Scarecrow-0.3-source.zip
+        git -C Scarecrow init -q
+        git -C Scarecrow add --force .
+        test "$(git -C Scarecrow write-tree)" = "$(jq -er .tree Scarecrow-0.3-source.json)"
+    - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+      with:
+        distribution: temurin
+        java-version: '17'
+    - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
+      with:
+        packages: platform-tools platforms;android-36 build-tools;35.0.0
+    - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
+      with:
+        cache-read-only: 'true'
+    - name: Make room for the Android 16 system image and userdata
+      run: |
+        # The stock runner has unrelated SDKs. Its Android emulator needs a 7.2 GiB userdata image.
+        sudo rm -rf /usr/share/dotnet /usr/local/.ghcup /usr/local/lib/ghc /opt/ghc
+        df -h "$RUNNER_TEMP" "$ANDROID_HOME"
+    - name: Compile device test packages
+      working-directory: Scarecrow
+      run: |-
+        ./gradlew --console=plain :app:assembleDebug :app:assembleDebugAndroidTest -PnoSplits -PABI_FILTERS=x86_64 -PscarecrowPreview=true
+        ./gradlew --stop
+    - name: Enable emulator acceleration
+      run: |
+        echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+        sudo udevadm control --reload-rules
+        sudo udevadm trigger --name-match=kvm
+    - name: Execute the Android instrumentation suite
+      uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+      with:
+        api-level: '36'
+        arch: x86_64
+        target: google_apis
+        disable-animations: 'true'
+        working-directory: Scarecrow
+        script: ./gradlew --console=plain :app:connectedDebugAndroidTest -PnoSplits -PABI_FILTERS=x86_64 -PscarecrowPreview=true
+    - name: Summarize device tests
+      if: always()
+      shell: python
+      run: |
+        import os
+        from pathlib import Path
+        from xml.etree import ElementTree as ET
+        lines = ["## Android 16 instrumentation results", ""]
+        files = sorted(Path("Scarecrow/app/build/outputs/androidTest-results").rglob("TEST-*.xml"))
+        if not files:
+            lines.append("No instrumentation result XML was produced.")
+        for file in files:
+            suite = ET.parse(file).getroot()
+            lines.append(str({k:suite.get(k) for k in ("tests","failures","errors","skipped")}))
+            for case in suite.iter("testcase"):
+                status = next((tag for tag in ("failure","error","skipped") if case.find(tag) is not None), "pass")
+                lines.append(f"- {case.get('classname')}.{case.get('name')}: {status}")
+                if status in ("failure","error"):
+                    lines.append(case.find(status).get("message","")[:800])
+        msg = "\n".join(lines)
+        print(msg)
+        with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as dest:
+            print(msg,file=dest)
+    - name: Save Scarecrow-03-Android16
+      if: always()
+      uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+      with:
+        name: Scarecrow-03-Android16
+        path: |-
+          Scarecrow/app/build/outputs/androidTest-results/
+          Scarecrow/app/build/reports/androidTests/
+        if-no-files-found: ignore
+  native:
+    name: Check native runtime updates
+    runs-on: ubuntu-24.04
+    timeout-minutes: 42
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: 'false'
+    - name: Verify source and Git tree
+      run: |-
+        set -eu
+        echo "$(jq -er .sha256 Scarecrow-0.3-source.json)  Scarecrow-0.3-source.zip" | sha256sum -c -
+        unzip -q Scarecrow-0.3-source.zip
+        git -C Scarecrow init -q
+        git -C Scarecrow add --force .
+        test "$(git -C Scarecrow write-tree)" = "$(jq -er .tree Scarecrow-0.3-source.json)"
+    - id: runtime
+      name: Check native bundles on Maven Central
+      working-directory: Scarecrow
+      run: |-
+        cp gradle/libs.versions.toml "$RUNNER_TEMP/old-runtime.toml"
+        python3 tools/refresh_native_runtime.py --apply | tee -a "$GITHUB_STEP_SUMMARY"
+        if cmp -s gradle/libs.versions.toml "$RUNNER_TEMP/old-runtime.toml"; then echo changed=false >> "$GITHUB_OUTPUT"; else echo changed=true >> "$GITHUB_OUTPUT"; fi
+    - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+      with:
+        distribution: temurin
+        java-version: '17'
+      if: steps.runtime.outputs.changed == 'true'
+    - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
+      with:
+        packages: platform-tools platforms;android-36 build-tools;35.0.0
+      if: steps.runtime.outputs.changed == 'true'
+    - name: Stage the official signing fixture
+      run: |-
+        set -eu
+        mkdir -p "$RUNNER_TEMP/signed-fixture"
+        cp Scarecrow/app/src/main/res/raw/ytdlp_release_key.asc "$RUNNER_TEMP/signed-fixture/public.key"
+        for asset in SHA2-256SUMS SHA2-256SUMS.sig; do
+          curl -fsSL --retry 3 "https://github.com/yt-dlp/yt-dlp/releases/download/2026.10.26/$asset" -o "$RUNNER_TEMP/signed-fixture/$asset"
+        done
+        echo "SCARECROW_SIGNED_FIXTURE=$RUNNER_TEMP/signed-fixture" >> "$GITHUB_ENV"
+      if: steps.runtime.outputs.changed == 'true'
+    - name: Compile and test native update candidate
+      working-directory: Scarecrow
+      run: |-
+        ./gradlew --console=plain :app:assembleDebug :app:testDebugUnitTest -PnoSplits -PABI_FILTERS=arm64-v8a -PscarecrowPreview=true
+        mkdir -p ../native-out
+        cp gradle/libs.versions.toml app/build/outputs/apk/debug/*.apk ../native-out/
+      if: steps.runtime.outputs.changed == 'true'
+    - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+      with:
+        name: Scarecrow-native-runtime-candidate
+        path: native-out/
+      if: steps.runtime.outputs.changed == 'true'
