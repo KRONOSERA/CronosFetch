@@ -1,0 +1,93 @@
+<img src="assets/readme/scarecrow-banner.png" alt="Scarecrow by KRONOSERA, with a crimson scarecrow above a dark field" width="100%">
+
+# Scarecrow
+
+> Save audio and video on Android, one link or four at a time.
+
+<p align="center">
+  <a href="#quickstart"><img alt="Preview 0.3.0" src="https://img.shields.io/badge/preview-0.3.0-A31D3A?style=flat-square&amp;labelColor=262329"></a>
+  <a href="#quickstart"><img alt="Android 7.0 or newer" src="https://img.shields.io/badge/Android-7.0%2B-3D4852?style=flat-square&amp;labelColor=262329"></a>
+  <a href="#quickstart"><img alt="APK architecture ARM64" src="https://img.shields.io/badge/APK-ARM64-534152?style=flat-square&amp;labelColor=262329"></a>
+  <a href="https://github.com/KRONOSERA/CronosFetch/actions/runs/46340825081"><img alt="Tested on an Android 16 emulator" src="https://img.shields.io/badge/emulator-Android_16-315548?style=flat-square&amp;labelColor=262329"></a>
+  <a href="LICENSE"><img alt="GNU GPL version 3" src="https://img.shields.io/badge/license-GPLv3-71404D?style=flat-square&amp;labelColor=262329"></a>
+</p>
+
+<!-- Self-hosted copies of the five Shields.io badges are in assets/readme/badges/. -->
+
+---
+
+## What is this?
+
+Scarecrow is an independent continuation of [Seal][seal], built around [yt-dlp][ytdlp]. Paste a supported public HTTPS link, choose video or audio, and save it to your phone. Use it for media you own or have permission to download.
+
+---
+
+## Features
+
+| Feature | What you can do |
+| --- | --- |
+| Parallel downloads | Run one to four independent transfers. The default is two. |
+| Pause and resume | Pause one transfer while the others continue. **Download original file** can resume from saved bytes when the server confirms the file still matches. |
+| Automatic updates | Get signed yt-dlp updates with matching EJS scripts. Scarecrow checks daily on unmetered networks by default. |
+| AMOLED appearance | Pair a pure-black background with crimson, ice blue, mint, violet, or amber. The animated opening credits KRONOSERA. |
+
+---
+
+## Quickstart
+
+1. On an ARM64 phone running Android 7.0 or newer, sign in to GitHub with an account that can access the private preview repository.
+2. [Download the 0.3.0 preview APK][apk] and tap it to install. If that artifact has expired, select the APK from a successful [preview build][builds].
+3. Open Scarecrow and acknowledge the first-run notice. On Android 7–9, select a download folder in Settings.
+
+To install the downloaded APK from a computer with an authorized ADB connection, run this in the download directory.
+
+```bash
+adb install -r Scarecrow-0.3.0-arm64-preview.apk
+```
+
+---
+
+## Usage
+
+1. Paste a supported link. For an audio file, enable **Save as audio** in your download preferences.
+2. Tap **Add to queue** for each link. Use **Simultaneous downloads** above the queue to change how many run at once.
+3. Tap **Pause** or **Resume** on an individual card. When the file is ready, tap **Open**.
+
+---
+
+## Architecture and scope
+
+The Kotlin and Jetpack Compose interface hands queued jobs to an Android foreground service. Each job keeps its own options and partial files. Scarecrow uses yt-dlp for supported sites and FFmpeg for media processing. On Android 10 and newer, the default destination is `Download/Scarecrow`, with audio in the `Audio` subfolder.
+
+---
+
+## Documentation
+
+| Guide | Contents |
+| --- | --- |
+| [Queue and resume](docs/preview-guide.md#queue-and-resume) | Original files, interrupted transfers, and restart prompts |
+| [Component updates](docs/preview-guide.md#component-updates) | Manual checks, network preferences, and native runtimes |
+| [Build from source](docs/preview-guide.md#build-from-source) | Source archive, Android SDK, and ARM64 Gradle command |
+
+---
+
+## Contributing
+
+[Open an issue][issues] with your Scarecrow version, Android version, and steps to reproduce the problem. For download bugs, include a public sample you have permission to share. To test a change, follow the [build guide](docs/preview-guide.md#build-from-source).
+
+---
+
+## License
+
+Scarecrow is licensed under the [GNU General Public License v3](LICENSE). Bundled component licenses and upstream credits are available in **Settings → About → Open-source licenses**.
+
+---
+
+Maintained by [KRONOSERA][maintainer] · Based on [Seal by JunkFood02][seal].
+
+[apk]: https://github.com/KRONOSERA/CronosFetch/actions/runs/46340825081/artifacts/15342630734
+[builds]: https://github.com/KRONOSERA/CronosFetch/actions/workflows/build-scarecrow-0.3.yml
+[issues]: https://github.com/KRONOSERA/CronosFetch/issues
+[maintainer]: https://github.com/KRONOSERA
+[seal]: https://github.com/JunkFood02/Seal
+[ytdlp]: https://github.com/yt-dlp/yt-dlp
