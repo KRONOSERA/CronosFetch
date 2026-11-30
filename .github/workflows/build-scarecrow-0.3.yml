@@ -79,6 +79,7 @@ jobs:
     - name: Verify Android signature, alignment and package metadata
       working-directory: apk-output
       run: |
+        set -euo pipefail
         tools="$ANDROID_HOME/build-tools/35.0.0"
         apk=Scarecrow-0.3.0-arm64-preview.apk
         "$tools/apksigner" verify --verbose --print-certs "$apk" | tee signature.txt
@@ -89,6 +90,9 @@ jobs:
         sha256sum "$apk" | tee SHA256SUMS
 
         cat SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
+
+        grep -Eq "Verified using v[23] scheme .*: true" signature.txt
+      shell: bash
     - name: Offer the signed APK as a direct download
       uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
       with:
@@ -115,6 +119,7 @@ jobs:
         path: |-
           Scarecrow/app/build/test-results/testDebugUnitTest/
           apk-output/signature.txt
+          apk-output/badging.txt
           apk-output/SHA256SUMS
         if-no-files-found: ignore
   device:
@@ -178,6 +183,7 @@ jobs:
         script: |-
           ./gradlew --console=plain :app:connectedDebugAndroidTest -PnoSplits -PABI_FILTERS=x86_64 -PscarecrowPreview=true
           ./tools/test_verified_upgrade.sh
+          ./tools/test_public_queue.sh
     - name: Summarize device tests
       if: always()
       shell: python
@@ -230,6 +236,7 @@ jobs:
       name: Check native bundles on Maven Central
       working-directory: Scarecrow
       run: |-
+        set -euo pipefail
         cp gradle/libs.versions.toml "$RUNNER_TEMP/old-runtime.toml"
         python3 tools/refresh_native_runtime.py --apply | tee -a "$GITHUB_STEP_SUMMARY"
         if cmp -s gradle/libs.versions.toml "$RUNNER_TEMP/old-runtime.toml"; then echo changed=false >> "$GITHUB_OUTPUT"; else echo changed=true >> "$GITHUB_OUTPUT"; fi
