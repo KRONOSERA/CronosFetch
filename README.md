@@ -35,9 +35,10 @@ Scarecrow is an independent continuation of [Seal][seal], built around [yt-dlp][
 
 ## Quickstart
 
-1. On an ARM64 phone running Android 7.0 or newer, sign in to GitHub with an account that can access the private preview repository.
-2. [Download the 0.3.0 preview APK][apk] and tap it to install. If that artifact has expired, select the APK from a successful [preview build][builds].
-3. Open Scarecrow and acknowledge the first-run notice. On Android 7–9, select a download folder in Settings.
+[**Download APK – Scarecrow 0.3.0 Preview (ARM64)**][apk] · [SHA-256][apk-sha] · [Matching source][apk-source]
+
+1. Open the download link on an ARM64 phone running Android 7.0 or newer and tap the APK to install it.
+2. Open Scarecrow and acknowledge the first-run notice. On Android 7–9, select a download folder in Settings.
 
 To install the downloaded APK from a computer with an authorized ADB connection, run this in the download directory.
 
@@ -85,7 +86,9 @@ Scarecrow is licensed under the [GNU General Public License v3](LICENSE). Bundle
 
 Maintained by [KRONOSERA][maintainer] · Based on [Seal by JunkFood02][seal].
 
-[apk]: https://github.com/KRONOSERA/CronosFetch/actions/runs/46340825081/artifacts/15342630734
+[apk]: https://github.com/KRONOSERA/CronosFetch/releases/download/v0.3.0-preview/Scarecrow-0.3.0-arm64-preview.apk
+[apk-sha]: https://github.com/KRONOSERA/CronosFetch/releases/download/v0.3.0-preview/Scarecrow-0.3.0-arm64-preview.apk.sha256
+[apk-source]: https://github.com/KRONOSERA/CronosFetch/releases/download/v0.3.0-preview/Scarecrow-0.3-source.zip
 [builds]: https://github.com/KRONOSERA/CronosFetch/actions/workflows/build-scarecrow-0.3.yml
 [issues]: https://github.com/KRONOSERA/CronosFetch/issues
 [maintainer]: https://github.com/KRONOSERA
