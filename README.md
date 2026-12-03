@@ -5,7 +5,7 @@
 > Save audio and video on Android, one link or four at a time.
 
 <p align="center">
-  <a href="#quickstart"><img alt="Preview 0.3.0" src="https://img.shields.io/badge/preview-0.3.0-A31D3A?style=flat-square&amp;labelColor=262329"></a>
+  <a href="#quickstart"><img alt="Download for ARM64" src="https://img.shields.io/badge/download-ARM64-A31D3A?style=flat-square"></a>
   <a href="#quickstart"><img alt="Android 7.0 or newer" src="https://img.shields.io/badge/Android-7.0%2B-3D4852?style=flat-square&amp;labelColor=262329"></a>
   <a href="#quickstart"><img alt="APK architecture ARM64" src="https://img.shields.io/badge/APK-ARM64-534152?style=flat-square&amp;labelColor=262329"></a>
   <a href="https://github.com/KRONOSERA/CronosFetch/actions/runs/46340825081"><img alt="Tested on an Android 16 emulator" src="https://img.shields.io/badge/emulator-Android_16-315548?style=flat-square&amp;labelColor=262329"></a>
@@ -35,23 +35,19 @@ Scarecrow is an independent continuation of [Seal][seal], built around [yt-dlp][
 
 ## Quickstart
 
-1. On an ARM64 phone running Android 7.0 or newer, sign in to GitHub with an account that can access the private preview repository.
-2. [Download the 0.3.0 preview APK][apk] and tap it to install. If that artifact has expired, select the APK from a successful [preview build][builds].
-3. Open Scarecrow and acknowledge the first-run notice. On Android 7–9, select a download folder in Settings.
+[**Download APK for Android (ARM64)**][apk] · [SHA-256][checksum] · [Matching source][source]
 
-To install the downloaded APK from a computer with an authorized ADB connection, run this in the download directory.
+Tap the APK on your phone to install Scarecrow. Future stable updates install over it. If you use 0.2.0 or 0.3.0 Preview, keep it installed while you [transfer its settings and history](docs/0.4-upgrade.md).
 
-```bash
-adb install -r Scarecrow-0.3.0-arm64-preview.apk
-```
 
 ---
 
 ## Usage
 
 1. Paste a supported link. For an audio file, enable **Save as audio** in your download preferences.
-2. Tap **Add to queue** for each link. Use **Simultaneous downloads** above the queue to change how many run at once.
-3. Tap **Pause** or **Resume** on an individual card. When the file is ready, tap **Open**.
+2. Tap **Add to queue**. Home shows a shortcut while transfers run. In **Downloads → Active**, choose one to four simultaneous downloads or pause a single item.
+3. **Downloads → Failed** shows the reason and offers Retry and Export log (.txt). **History** opens completed files. When a source cannot match saved bytes, Scarecrow asks before starting over.
+
 
 ---
 
@@ -85,9 +81,12 @@ Scarecrow is licensed under the [GNU General Public License v3](LICENSE). Bundle
 
 Maintained by [KRONOSERA][maintainer] · Based on [Seal by JunkFood02][seal].
 
-[apk]: https://github.com/KRONOSERA/CronosFetch/actions/runs/46340825081/artifacts/15342630734
+[apk]: https://github.com/KRONOSERA/CronosFetch/releases/latest/download/Scarecrow-arm64.apk
+[checksum]: https://github.com/KRONOSERA/CronosFetch/releases/latest/download/Scarecrow-arm64.apk.sha256
+[source]: https://github.com/KRONOSERA/CronosFetch/releases/latest/download/Scarecrow-source.zip
 [builds]: https://github.com/KRONOSERA/CronosFetch/actions/workflows/build-scarecrow-0.3.yml
 [issues]: https://github.com/KRONOSERA/CronosFetch/issues
 [maintainer]: https://github.com/KRONOSERA
 [seal]: https://github.com/JunkFood02/Seal
 [ytdlp]: https://github.com/yt-dlp/yt-dlp
+
