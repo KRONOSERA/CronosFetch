@@ -35,6 +35,10 @@ Scarecrow is an independent continuation of [Seal][seal], built around [yt-dlp][
 
 ## Quickstart
 
+The public preview is available now. [Download the original 0.3.0 Preview APK (ARM64)](https://github.com/KRONOSERA/CronosFetch/releases/download/v0.3.0-preview/Scarecrow-0.3.0-arm64-preview.apk).
+
+### Stable 0.4 installation
+
 [**Download APK for Android (ARM64)**][apk] · [SHA-256][checksum] · [Matching source][source]
 
 Tap the APK on your phone to install Scarecrow. Future stable updates install over it. If you use 0.2.0 or 0.3.0 Preview, keep it installed while you [transfer its settings and history](docs/0.4-upgrade.md).
