@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Modifications Copyright (c) 2026 KRONOSERA
+     2026-11-22: Add localized About, maintainer and open-source license text. -->
+<resources>
+    <string name="about_settings_summary">Version, maintainer and open-source licenses</string>
+    <string name="about_byline">Developed and maintained by KRONOSERA</string>
+    <string name="about_features">Features</string>
+    <string name="about_features_body">Save video, audio or playlists from supported public links. Choose a format and a download folder, then find completed downloads in your history.</string>
+    <string name="about_changes">What’s new in Scarecrow</string>
+    <string name="about_changes_body">Version 0.2 introduces a short animated opening and a pure black AMOLED theme. Preview five accent colors in Appearance. Active downloads show a percentage when the total is known.</string>
+    <string name="about_maintainer">About the maintainer</string>
+    <string name="about_maintainer_body">KRONOSERA maintains this independent Android edition, including its interface, downloader integration and build configuration.</string>
+    <string name="about_contact">KRONOSERA on GitHub</string>
+    <string name="about_repositories">Scarecrow source code</string>
+    <string name="about_licenses">Open-source licenses</string>
+    <string name="about_upstream_credit">Based on Seal by JunkFood02.</string>
+    <string name="about_license_attribution">Scarecrow is distributed under the GNU General Public License v3.0. Original work by JunkFood02 and the Seal contributors. Fork modifications copyright © 2026 KRONOSERA.</string>
+    <string name="about_project_credits">Projects and contributors</string>
+    <string name="about_build_details">%1$s (build %2$d)\nBuilt %3$s UTC</string>
+    <string name="about_copy_details">Copy version and device details</string>
+    <string name="about_link_unavailable">No app could open this link.</string>
+    <string name="about_loading_notice">Loading license text…</string>
+    <string name="about_notice_unavailable">This license text could not be opened.</string>
+    <string name="about_translation_contact">Contact KRONOSERA on GitHub about a translation.</string>
+</resources>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Modifications Copyright (c) 2026 KRONOSERA
+     2026-11-22: Add localized About, maintainer and open-source license text. -->
+<resources>
+    <string name="about_settings_summary">الإصدار والمطوّر وتراخيص المصادر المفتوحة</string>
+    <string name="about_byline">تطوير وصيانة KRONOSERA</string>
+    <string name="about_features">المزايا</string>
+    <string name="about_features_body">احفظ الفيديو أو الصوت أو قوائم التشغيل من الروابط العامة المدعومة. اختر الصيغة ومجلد الحفظ، ثم ارجع إلى الملفات المكتملة من سجل التنزيلات.</string>
+    <string name="about_changes">الجديد في Scarecrow</string>
+    <string name="about_changes_body">يضيف الإصدار 0.2 شاشة دخول متحركة ومظهر AMOLED بخلفية سوداء نقية. يمكنك معاينة خمسة ألوان في إعدادات المظهر. وتعرض بطاقة التنزيل نسبة الإنجاز عندما يكون الحجم الكلي معلومًا.</string>
+    <string name="about_maintainer">عن المطوّر</string>
+    <string name="about_maintainer_body">يتولى KRONOSERA صيانة هذه النسخة المستقلة لأندرويد، بما يشمل واجهة التطبيق ودمج محرّك التنزيل وإعدادات البناء.</string>
+    <string name="about_contact">حساب KRONOSERA على GitHub</string>
+    <string name="about_repositories">شفرة Scarecrow المصدرية</string>
+    <string name="about_licenses">تراخيص المصادر المفتوحة</string>
+    <string name="about_upstream_credit">مبني على تطبيق Seal من تطوير JunkFood02.</string>
+    <string name="about_license_attribution">يُوزَّع Scarecrow وفق الإصدار الثالث من رخصة غنو العمومية. أنشأ JunkFood02 والمساهمون في Seal العمل الأصلي. حقوق تعديلات هذه النسخة © 2026 KRONOSERA.</string>
+    <string name="about_project_credits">المشاريع والمساهمون</string>
+    <string name="about_build_details">%1$s (البناء %2$d)\nتاريخ البناء %3$s بالتوقيت العالمي</string>
+    <string name="about_copy_details">نسخ تفاصيل الإصدار والجهاز</string>
+    <string name="about_link_unavailable">تعذّر فتح الرابط على هذا الجهاز.</string>
+    <string name="about_loading_notice">جارٍ تحميل نص الترخيص…</string>
+    <string name="about_notice_unavailable">تعذّر فتح نص الترخيص.</string>
+    <string name="about_translation_contact">تواصل مع KRONOSERA على GitHub بخصوص الترجمة.</string>
+</resources>
