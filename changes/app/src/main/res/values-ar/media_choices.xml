@@ -1,0 +1,20 @@
+<resources>
+    <string name="sc_again">إعادة المحاولة</string>
+    <string name="sc_auto">تلقائي</string>
+    <string name="sc_sound">مسار الصوت</string>
+    <string name="sc_captions">الترجمة</string>
+    <string name="sc_off">بدون</string>
+    <string name="sc_remember">تذكّر اللغات</string>
+    <string name="sc_range">حفظ</string>
+    <string name="sc_full">الفيديو كاملًا</string>
+    <string name="sc_clip">اختيار مقطع</string>
+    <string name="sc_end">النهاية</string>
+    <string name="sc_invalid">أدخل فترة زمنية صحيحة</string>
+    <string name="sc_mark">تمييز فقرات الرعاية · MKV</string>
+    <string name="sc_queued">أُضيف إلى التنزيلات</string>
+    <string name="sc_queue_error">تعذّر حفظ مهمة التنزيل</string>
+    <string name="sc_original_language">الأصلي</string>
+    <string name="sc_chapter">الفصل</string>
+    <string name="sc_manual">تحديد يدوي</string>
+    <string name="sc_sidecar">حفظ الترجمة كملف منفصل</string>
+</resources>

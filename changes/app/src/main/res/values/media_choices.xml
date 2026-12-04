@@ -1,0 +1,20 @@
+<resources>
+    <string name="sc_again">Retry</string>
+    <string name="sc_auto">Automatic</string>
+    <string name="sc_sound">Audio track</string>
+    <string name="sc_captions">Subtitles</string>
+    <string name="sc_off">None</string>
+    <string name="sc_remember">Remember languages</string>
+    <string name="sc_range">Save</string>
+    <string name="sc_full">Full video</string>
+    <string name="sc_clip">Select a clip</string>
+    <string name="sc_end">End</string>
+    <string name="sc_invalid">Enter a valid time range</string>
+    <string name="sc_mark">Mark sponsor chapters · MKV</string>
+    <string name="sc_queued">Added to downloads</string>
+    <string name="sc_queue_error">Could not save this download</string>
+    <string name="sc_original_language">Original</string>
+    <string name="sc_chapter">Chapter</string>
+    <string name="sc_manual">Custom range</string>
+    <string name="sc_sidecar">Save subtitles as a separate file</string>
+</resources>
