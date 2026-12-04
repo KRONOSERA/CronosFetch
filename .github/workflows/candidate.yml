@@ -42,6 +42,12 @@ jobs:
     - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
       with:
         cache-read-only: 'false'
+    - name: Archive the exact candidate source before building
+      run: |
+        mkdir -p verified
+        git -C Scarecrow add -f .
+        git -C Scarecrow -c user.name=Scarecrow -c user.email=build@localhost commit -qm candidate
+        git -C Scarecrow archive --prefix=Scarecrow/ --format=zip HEAD > verified/Scarecrow-source.zip
     - name: Stage the official signing fixture
       run: |-
         set -eu
@@ -56,10 +62,23 @@ jobs:
       run: ./gradlew --console=plain :app:assembleDebug :app:testDebugUnitTest -PnoSplits -PABI_FILTERS=arm64-v8a
     - name: Exercise process death and verify byte ranges
       working-directory: Scarecrow
-      run: python3 tools/recovery/test_process_recovery.py
+      run: |
+        python3 tools/recovery/test_clip_chapters.py
+        python3 tools/recovery/test_process_recovery.py
     - name: Compile the ARM64 release build
       working-directory: Scarecrow
       run: ./gradlew --console=plain :app:assembleRelease -PnoSplits -PABI_FILTERS=arm64-v8a
+    - name: Preserve ARM64 release binary for permanent signing
+      run: |
+        set -euo pipefail
+        mapfile -t apks < <(find Scarecrow/app/build/outputs/apk/release -name '*.apk')
+        (( ${#apks[@]} == 1 ))
+        cp "${apks[0]}" verified/unsigned.apk
+    - uses: actions/upload-artifact@v4
+      with:
+        name: verified-inputs
+        path: verified/
+        if-no-files-found: error
     - name: Inspect the ARM64 candidate
       run: |-
         set -euo pipefail
@@ -173,3 +192,35 @@ jobs:
           Scarecrow/app/build/outputs/androidTest-results/
           Scarecrow/app/build/reports/androidTests/
         if-no-files-found: ignore
+
+  sign:
+    name: Sign the verified ARM64 release
+    needs: [arm64, android16]
+    runs-on: ubuntu-24.04
+    environment: scarecrow-release
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+    - uses: actions/download-artifact@v4
+      with:
+        name: verified-inputs
+        path: verified
+    - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
+      with:
+        packages: build-tools;35.0.0
+    - name: Sign with the repository owner's permanent key
+      env:
+        GH_TOKEN: ${{ github.token }}
+        SC_KEYSTORE: ${{ secrets.SC_KEYSTORE }}
+        SC_STORE_PASS: ${{ secrets.SC_STORE_PASS }}
+        SC_CERT_SHA256: ${{ vars.SC_CERT_SHA256 }}
+        SC_KEY_ALIAS: ${{ vars.SC_KEY_ALIAS }}
+      run: |
+        unzip -p verified/Scarecrow-source.zip Scarecrow/tools/sign-release.sh > "$RUNNER_TEMP/sign-release.sh"
+        bash "$RUNNER_TEMP/sign-release.sh" verified/unsigned.apk release verified/Scarecrow-source.zip v0.5.0
+    - uses: actions/upload-artifact@v4
+      with:
+        name: Scarecrow-0.5.0-signed
+        path: release/
+        if-no-files-found: error

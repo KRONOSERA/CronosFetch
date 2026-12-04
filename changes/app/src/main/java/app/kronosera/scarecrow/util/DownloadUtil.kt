@@ -270,7 +270,7 @@ object DownloadUtil {
             if (embedThumbnail) {
                 addOption("--embed-thumbnail")
             }
-            if (videoClips.isEmpty()) addOption("--embed-chapters")
+            addOption("--embed-chapters")
         }
     }
 
@@ -512,6 +512,7 @@ object DownloadUtil {
                 addOption("-P", staging.absolutePath)
                 addOption("-P", "temp:${staging.resolve(".partial").absolutePath}")
 
+                if (videoClips.isNotEmpty()) addOption("--force-keyframes-at-cuts")
                 videoClips.forEach {
                     addOption(
                         "--download-sections", "*%d-%d".format(locale = Locale.US, it.start, it.end)

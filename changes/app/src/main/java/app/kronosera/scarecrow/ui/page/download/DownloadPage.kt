@@ -730,30 +730,17 @@ fun FABs(
     downloadCallback: () -> Unit = {},
     pasteCallback: () -> Unit = {},
 ) {
-    Column(
-        modifier = modifier.padding(6.dp), horizontalAlignment = Alignment.End
-    ) {
-        FloatingActionButton(
-            onClick = pasteCallback,
-            content = {
-                Icon(
-                    Icons.Outlined.ContentPaste, contentDescription = stringResource(R.string.paste)
-                )
-            },
-            modifier = Modifier.padding(vertical = 12.dp),
-        )
-        FloatingActionButton(
+    Row(modifier = modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        androidx.compose.material3.FilledTonalIconButton(onClick = pasteCallback) {
+            Icon(Icons.Outlined.ContentPaste, contentDescription = stringResource(R.string.paste))
+        }
+        Spacer(Modifier.size(8.dp))
+        androidx.compose.material3.ExtendedFloatingActionButton(
             onClick = downloadCallback,
-            content = {
-                Icon(
-                    Icons.Outlined.FileDownload,
-                    contentDescription = stringResource(R.string.download)
-                )
-            },
-            modifier = Modifier.padding(vertical = 12.dp),
+            icon = { Icon(Icons.Outlined.FileDownload, contentDescription = null) },
+            text = { Text(stringResource(R.string.download)) },
         )
     }
-
 }
 
 @Composable
