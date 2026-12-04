@@ -5,10 +5,10 @@
 > Save audio and video on Android, one link or four at a time.
 
 <p align="center">
-  <a href="#quickstart"><img alt="Preview 0.3.0" src="https://img.shields.io/badge/preview-0.3.0-A31D3A?style=flat-square&amp;labelColor=262329"></a>
+  <a href="https://github.com/KRONOSERA/CronosFetch/releases/download/v0.4.0-device-test.1/Scarecrow-0.4.0-arm64-test1.apk"><img alt="Download Scarecrow 0.4.0 device test for ARM64" src="https://img.shields.io/badge/download-ARM64-A31D3A?style=flat-square"></a>
   <a href="#quickstart"><img alt="Android 7.0 or newer" src="https://img.shields.io/badge/Android-7.0%2B-3D4852?style=flat-square&amp;labelColor=262329"></a>
   <a href="#quickstart"><img alt="APK architecture ARM64" src="https://img.shields.io/badge/APK-ARM64-534152?style=flat-square&amp;labelColor=262329"></a>
-  <a href="https://github.com/KRONOSERA/CronosFetch/actions/runs/46340825081"><img alt="Tested on an Android 16 emulator" src="https://img.shields.io/badge/emulator-Android_16-315548?style=flat-square&amp;labelColor=262329"></a>
+  <a href="https://github.com/KRONOSERA/CronosFetch/actions/runs/47262967368"><img alt="Tested on an Android 16 emulator" src="https://img.shields.io/badge/emulator-Android_16-315548?style=flat-square&amp;labelColor=262329"></a>
   <a href="LICENSE"><img alt="GNU GPL version 3" src="https://img.shields.io/badge/license-GPLv3-71404D?style=flat-square&amp;labelColor=262329"></a>
 </p>
 
@@ -35,24 +35,20 @@ Scarecrow is an independent continuation of [Seal][seal], built around [yt-dlp][
 
 ## Quickstart
 
-[**Download APK – Scarecrow 0.3.0 Preview (ARM64)**][apk] · [SHA-256][apk-sha] · [Matching source][apk-source]
+[**Download APK for Android (ARM64)**][apk] · [Download as ZIP][apk-zip] · [SHA-256][checksum] · [Matching source][source]
 
-1. Open the download link on an ARM64 phone running Android 7.0 or newer and tap the APK to install it.
-2. Open Scarecrow and acknowledge the first-run notice. On Android 7–9, select a download folder in Settings.
+**Scarecrow 0.4.0 device test 1** runs on ARM64 phones with Android 7.0 or newer. Open the APK in your phone’s Downloads folder to install it. If you choose the ZIP, extract it in Files and tap the APK inside.
 
-To install the downloaded APK from a computer with an authorized ADB connection, run this in the download directory.
-
-```bash
-adb install -r Scarecrow-0.3.0-arm64-preview.apk
-```
+This test build installs alongside both earlier previews. Keep your preview installed while verifying settings and download history. The permanent-key release follows the OnePlus 13 checks. [Preview migration guide][migration] · [Original 0.3.0 Preview APK][preview-03]
 
 ---
 
 ## Usage
 
 1. Paste a supported link. For an audio file, enable **Save as audio** in your download preferences.
-2. Tap **Add to queue** for each link. Use **Simultaneous downloads** above the queue to change how many run at once.
-3. Tap **Pause** or **Resume** on an individual card. When the file is ready, tap **Open**.
+2. Tap **Add to queue**. Home shows a shortcut while transfers run. In **Downloads → Active**, choose one to four simultaneous downloads or pause a single item.
+3. **Downloads → Failed** shows the reason and offers Retry and Export log (.txt). **History** opens completed files. When a source cannot match saved bytes, Scarecrow asks before starting over.
+
 
 ---
 
@@ -86,11 +82,14 @@ Scarecrow is licensed under the [GNU General Public License v3](LICENSE). Bundle
 
 Maintained by [KRONOSERA][maintainer] · Based on [Seal by JunkFood02][seal].
 
-[apk]: https://github.com/KRONOSERA/CronosFetch/releases/download/v0.3.0-preview/Scarecrow-0.3.0-arm64-preview.apk
-[apk-sha]: https://github.com/KRONOSERA/CronosFetch/releases/download/v0.3.0-preview/Scarecrow-0.3.0-arm64-preview.apk.sha256
-[apk-source]: https://github.com/KRONOSERA/CronosFetch/releases/download/v0.3.0-preview/Scarecrow-0.3-source.zip
-[builds]: https://github.com/KRONOSERA/CronosFetch/actions/workflows/build-scarecrow-0.3.yml
+[apk]: https://github.com/KRONOSERA/CronosFetch/releases/download/v0.4.0-device-test.1/Scarecrow-0.4.0-arm64-test1.apk
+[apk-zip]: https://github.com/KRONOSERA/CronosFetch/releases/download/v0.4.0-device-test.1/Scarecrow-0.4.0-arm64-test1.zip
+[checksum]: https://github.com/KRONOSERA/CronosFetch/releases/download/v0.4.0-device-test.1/Scarecrow-0.4.0-arm64-test1.apk.sha256
+[source]: https://github.com/KRONOSERA/CronosFetch/releases/download/v0.4.0-device-test.1/Scarecrow-0.4-source.zip
+[preview-03]: https://github.com/KRONOSERA/CronosFetch/releases/download/v0.3.0-preview/Scarecrow-0.3.0-arm64-preview.apk
+[migration]: https://github.com/KRONOSERA/CronosFetch/blob/v0.4.0-device-test.1/docs/0.4-upgrade.md
 [issues]: https://github.com/KRONOSERA/CronosFetch/issues
 [maintainer]: https://github.com/KRONOSERA
 [seal]: https://github.com/JunkFood02/Seal
 [ytdlp]: https://github.com/yt-dlp/yt-dlp
+
