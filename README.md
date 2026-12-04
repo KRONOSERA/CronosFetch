@@ -5,10 +5,10 @@
 > Save audio and video on Android, one link or four at a time.
 
 <p align="center">
-  <a href="#quickstart"><img alt="Download for ARM64" src="https://img.shields.io/badge/download-ARM64-A31D3A?style=flat-square"></a>
+  <a href="https://github.com/KRONOSERA/CronosFetch/releases/download/v0.4.0-device-test.1/Scarecrow-0.4.0-arm64-test1.apk"><img alt="Download Scarecrow 0.4.0 device test for ARM64" src="https://img.shields.io/badge/download-ARM64-A31D3A?style=flat-square"></a>
   <a href="#quickstart"><img alt="Android 7.0 or newer" src="https://img.shields.io/badge/Android-7.0%2B-3D4852?style=flat-square&amp;labelColor=262329"></a>
   <a href="#quickstart"><img alt="APK architecture ARM64" src="https://img.shields.io/badge/APK-ARM64-534152?style=flat-square&amp;labelColor=262329"></a>
-  <a href="https://github.com/KRONOSERA/CronosFetch/actions/runs/46340825081"><img alt="Tested on an Android 16 emulator" src="https://img.shields.io/badge/emulator-Android_16-315548?style=flat-square&amp;labelColor=262329"></a>
+  <a href="https://github.com/KRONOSERA/CronosFetch/actions/runs/47262967368"><img alt="Tested on an Android 16 emulator" src="https://img.shields.io/badge/emulator-Android_16-315548?style=flat-square&amp;labelColor=262329"></a>
   <a href="LICENSE"><img alt="GNU GPL version 3" src="https://img.shields.io/badge/license-GPLv3-71404D?style=flat-square&amp;labelColor=262329"></a>
 </p>
 
@@ -35,14 +35,11 @@ Scarecrow is an independent continuation of [Seal][seal], built around [yt-dlp][
 
 ## Quickstart
 
-The public preview is available now. [Download the original 0.3.0 Preview APK (ARM64)](https://github.com/KRONOSERA/CronosFetch/releases/download/v0.3.0-preview/Scarecrow-0.3.0-arm64-preview.apk).
+[**Download APK for Android (ARM64)**][apk] · [Download as ZIP][apk-zip] · [SHA-256][checksum] · [Matching source][source]
 
-### Stable 0.4 installation
+**Scarecrow 0.4.0 device test 1** runs on ARM64 phones with Android 7.0 or newer. Open the APK in your phone’s Downloads folder to install it. If you choose the ZIP, extract it in Files and tap the APK inside.
 
-[**Download APK for Android (ARM64)**][apk] · [SHA-256][checksum] · [Matching source][source]
-
-Tap the APK on your phone to install Scarecrow. Future stable updates install over it. If you use 0.2.0 or 0.3.0 Preview, keep it installed while you [transfer its settings and history](docs/0.4-upgrade.md).
-
+This test build installs alongside both earlier previews. Keep your preview installed while verifying settings and download history. The permanent-key release follows the OnePlus 13 checks. [Preview migration guide][migration] · [Original 0.3.0 Preview APK][preview-03]
 
 ---
 
@@ -85,10 +82,12 @@ Scarecrow is licensed under the [GNU General Public License v3](LICENSE). Bundle
 
 Maintained by [KRONOSERA][maintainer] · Based on [Seal by JunkFood02][seal].
 
-[apk]: https://github.com/KRONOSERA/CronosFetch/releases/latest/download/Scarecrow-arm64.apk
-[checksum]: https://github.com/KRONOSERA/CronosFetch/releases/latest/download/Scarecrow-arm64.apk.sha256
-[source]: https://github.com/KRONOSERA/CronosFetch/releases/latest/download/Scarecrow-source.zip
-[builds]: https://github.com/KRONOSERA/CronosFetch/actions/workflows/build-scarecrow-0.3.yml
+[apk]: https://github.com/KRONOSERA/CronosFetch/releases/download/v0.4.0-device-test.1/Scarecrow-0.4.0-arm64-test1.apk
+[apk-zip]: https://github.com/KRONOSERA/CronosFetch/releases/download/v0.4.0-device-test.1/Scarecrow-0.4.0-arm64-test1.zip
+[checksum]: https://github.com/KRONOSERA/CronosFetch/releases/download/v0.4.0-device-test.1/Scarecrow-0.4.0-arm64-test1.apk.sha256
+[source]: https://github.com/KRONOSERA/CronosFetch/releases/download/v0.4.0-device-test.1/Scarecrow-0.4-source.zip
+[preview-03]: https://github.com/KRONOSERA/CronosFetch/releases/download/v0.3.0-preview/Scarecrow-0.3.0-arm64-preview.apk
+[migration]: https://github.com/KRONOSERA/CronosFetch/blob/v0.4.0-device-test.1/docs/0.4-upgrade.md
 [issues]: https://github.com/KRONOSERA/CronosFetch/issues
 [maintainer]: https://github.com/KRONOSERA
 [seal]: https://github.com/JunkFood02/Seal
