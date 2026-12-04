@@ -17,4 +17,19 @@
     <string name="sc_chapter">Chapter</string>
     <string name="sc_manual">Custom range</string>
     <string name="sc_sidecar">Save subtitles as a separate file</string>
+    <string name="sc_feeds">Podcast subscriptions</string>
+    <string name="sc_feed_hint">Download new episodes from followed playlists</string>
+    <string name="sc_playlist">Playlist link</string>
+    <string name="sc_playlist_required">A playlist link is required</string>
+    <string name="sc_followed">Already following this playlist</string>
+    <string name="sc_wifi">Wi-Fi only</string>
+    <string name="sc_network">Waiting for an allowed network</string>
+    <string name="sc_keep">Episodes to keep</string>
+    <string name="sc_keep_hint">Leave empty to keep all. A limit deletes older files downloaded by this subscription.</string>
+    <string name="sc_follow">Follow new episodes</string>
+    <string name="sc_unfollow">Unfollow</string>
+    <string name="sc_pause_feed">Pause</string>
+    <string name="sc_continue_feed">Resume</string>
+    <string name="sc_check">Check now</string>
+    <string name="sc_added">%1$d new episodes</string>
 </resources>

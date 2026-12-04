@@ -123,8 +123,8 @@ internal object TransferQueue {
         failure = Failure(System.currentTimeMillis(), Step.DOWNLOADING, App.packageInfo.versionName.orEmpty(),
             BundledEngine.version.value ?: BundledEngine.RELEASE, "The saved stream cannot be verified for byte-range resume."))
     private fun networkChanged() {
-        val available = TransferNetwork.available()
         model.values.toList().forEach { row ->
+            val available = TransferNetwork.available(row.options.wifiOnly)
             if (row.stage == Stage.WAITING_NETWORK && (available || !requiresNetwork(row))) save(row.copy(stage = Stage.QUEUED))
             else if (!available && requiresNetwork(row) && row.stage in setOf(Stage.QUEUED, Stage.RUNNING)) {
                 save(row.copy(stage = Stage.WAITING_NETWORK, speed = -1, eta = -1))
@@ -219,7 +219,7 @@ internal object TransferQueue {
         model.values.toList().filter { it.stage == Stage.QUEUED && it.id !in active && needsFreshCopy(it) }.forEach {
             save(freshCopy(it)); notify(model.getValue(it.id))
         }
-        if (!TransferNetwork.available()) model.values.toList().filter { it.stage == Stage.QUEUED && requiresNetwork(it) }.forEach {
+        model.values.toList().filter { it.stage == Stage.QUEUED && requiresNetwork(it) && !TransferNetwork.available(it.options.wifiOnly) }.forEach {
             save(it.copy(stage = Stage.WAITING_NETWORK)); notify(model.getValue(it.id))
         }
         val queued = model.values.filter { it.stage == Stage.QUEUED }.sortedBy { it.order }
@@ -267,6 +267,26 @@ internal object TransferQueue {
         emit()
     }
 
+    private fun trimFeed(id: String) {
+        val keep = app.kronosera.scarecrow.podcasts.PodcastFeeds.keepFor(id)
+        if (keep <= 0) return
+        model.values.filter { it.options.feedId == id && it.stage == Stage.COMPLETE }
+            .sortedByDescending { it.order }.drop(keep).forEach { old ->
+                val remaining = old.output.filterNot { path ->
+                    val uri = android.net.Uri.parse(path)
+                    val deleted = uri.scheme == "content" && runCatching {
+                        if (android.provider.DocumentsContract.isDocumentUri(context, uri))
+                            android.provider.DocumentsContract.deleteDocument(context.contentResolver, uri)
+                        else context.contentResolver.delete(uri, null, null) > 0
+                    }.getOrDefault(false)
+                    if (deleted) DatabaseUtil.forgetPath(path)
+                    deleted
+                }
+                if (remaining.isEmpty()) forget(old.id)
+                else if (remaining != old.output) save(old.copy(output = remaining))
+            }
+    }
+
     private fun notify(task: Transfer) { runCatching { TransferNotifications.show(context, task) } }
 
     private fun finish(id: String, run: Run, result: Result<List<String>>) {
@@ -286,6 +306,7 @@ internal object TransferQueue {
                     save(completed)
                     cleanCompleted(dir(id))
                     notify(completed)
+                    if (completed.options.feedId.isNotEmpty()) trimFeed(completed.options.feedId)
                 }
             }
             task.stage == Stage.RUNNING -> {
@@ -294,7 +315,7 @@ internal object TransferQueue {
                 val step = if (task.step != Step.SAVING && File(dir(id), "postprocess/state.json").isFile) Step.MERGING else task.step
                 val state = when {
                     error is RangeTransfer.RestartRequired -> Stage.RESTART
-                    step == Step.DOWNLOADING && !TransferNetwork.available() -> Stage.WAITING_NETWORK
+                    step == Step.DOWNLOADING && !TransferNetwork.available(task.options.wifiOnly) -> Stage.WAITING_NETWORK
                     else -> Stage.FAILED
                 }
                 val bytes = if (task.direct) runCatching { RangeTransfer.committedBytes(File(dir(id), "data")) }.getOrDefault(task.bytes) else task.bytes

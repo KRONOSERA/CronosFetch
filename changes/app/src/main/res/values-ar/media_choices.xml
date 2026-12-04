@@ -17,4 +17,19 @@
     <string name="sc_chapter">الفصل</string>
     <string name="sc_manual">تحديد يدوي</string>
     <string name="sc_sidecar">حفظ الترجمة كملف منفصل</string>
+    <string name="sc_feeds">متابعات البودكاست</string>
+    <string name="sc_feed_hint">تنزيل الحلقات الجديدة من القوائم المتابَعة</string>
+    <string name="sc_playlist">رابط قائمة الحلقات</string>
+    <string name="sc_playlist_required">أدخل رابط قائمة حلقات</string>
+    <string name="sc_followed">هذه القائمة متابَعة بالفعل</string>
+    <string name="sc_wifi">عبر Wi-Fi فقط</string>
+    <string name="sc_network">بانتظار اتصال مناسب</string>
+    <string name="sc_keep">عدد الحلقات المحفوظة</string>
+    <string name="sc_keep_hint">اتركه فارغًا للاحتفاظ بالجميع. تحديد عدد يحذف الملفات الأقدم التي نزّلتها هذه المتابعة.</string>
+    <string name="sc_follow">متابعة الحلقات الجديدة</string>
+    <string name="sc_unfollow">إلغاء المتابعة</string>
+    <string name="sc_pause_feed">إيقاف مؤقت</string>
+    <string name="sc_continue_feed">استئناف</string>
+    <string name="sc_check">فحص الآن</string>
+    <string name="sc_added">حلقات جديدة: %1$d</string>
 </resources>

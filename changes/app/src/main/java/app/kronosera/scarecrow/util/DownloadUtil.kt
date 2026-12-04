@@ -97,7 +97,7 @@ object DownloadUtil {
                 }
             }
         }
-        NativeExecution.execute(request, ProcessKeys.from(playlistURL), ticket = ticket).out.run {
+        NativeExecution.execute(request, ProcessKeys.from(playlistURL), ticket = ticket, wifiOnly = downloadPreferences.wifiOnly).out.run {
             val playlistInfo = jsonFormat.decodeFromString<PlaylistResult>(this)
             if (playlistInfo.type != "playlist") {
                 jsonFormat.decodeFromString<VideoInfo>(this)
@@ -107,9 +107,9 @@ object DownloadUtil {
 
 
     @CheckResult
-    private fun getVideoInfo(request: YoutubeDLRequest, ticket: Long): Result<VideoInfo> = request.runCatching {
+    private fun getVideoInfo(request: YoutubeDLRequest, ticket: Long, wifiOnly: Boolean): Result<VideoInfo> = request.runCatching {
         EngineReady.await()
-        val response: YoutubeDLResponse = NativeExecution.execute(request, ticket = ticket)
+        val response: YoutubeDLResponse = NativeExecution.execute(request, ticket = ticket, wifiOnly = wifiOnly)
         jsonFormat.decodeFromString(response.out)
     }
 
@@ -153,7 +153,7 @@ object DownloadUtil {
                 addOption("--no-playlist")
                 addOption("--socket-timeout", "30")
             }
-            return getVideoInfo(request, ticket)
+            return getVideoInfo(request, ticket, wifiOnly)
         }
     }
 
@@ -540,7 +540,7 @@ object DownloadUtil {
             }.runCatching {
                 EngineReady.await()
                 NativeExecution.execute(
-                    request = this, processId = taskId, ticket = ticket, callback = progressCallback, directory = taskDirectory
+                    request = this, processId = taskId, ticket = ticket, callback = progressCallback, directory = taskDirectory, wifiOnly = wifiOnly
                 )
             }.onFailure { return Result.failure(it) }
             CancellationEpoch.check(ticket)
