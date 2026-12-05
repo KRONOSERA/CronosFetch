@@ -3,6 +3,7 @@ import ctypes
 import errno
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import signal
@@ -88,6 +89,59 @@ def clip_chapters(info):
     info["duration"] = end - start
 
 
+_STAMP = r"(?:\d+:)?\d{2}:\d{2}[.,]\d{3}"
+_CUE = re.compile(rf"^({_STAMP})[ \t]+-->[ \t]+({_STAMP})([^\n]*)$", re.MULTILINE)
+
+
+def clip_subtitles(text, start, end):
+    def millis(stamp):
+        whole, frac = re.split(r"[.,]", stamp)
+        value = 0
+        for field in whole.split(":"):
+            value = value * 60 + int(field)
+        return value * 1000 + int(frac)
+
+    def stamp(value, sep):
+        seconds, ms = divmod(value, 1000)
+        minutes, seconds = divmod(seconds, 60)
+        hours, minutes = divmod(minutes, 60)
+        return f"{hours:02}:{minutes:02}:{seconds:02}{sep}{ms:03}"
+
+    output = []
+    for block in re.split(r"\n[ \t]*\n", text.replace("\r\n", "\n")):
+        cue = _CUE.search(block)
+        if cue:
+            left, right = max(millis(cue[1]), start), min(millis(cue[2]), end)
+            if left >= right:
+                continue
+            sep = "," if "," in cue[1] else "."
+            line = stamp(left - start, sep) + " --> " + stamp(right - start, sep) + cue[3]
+            block = block[:cue.start()] + line + block[cue.end():]
+        output.append(block)
+    return "\n\n".join(output)
+
+
+def align_clip_captions(info, root, snapshot):
+    start, end = info.get("section_start"), info.get("section_end")
+    if start is None or end is None:
+        return
+    for subtitle in (info.get("requested_subtitles") or {}).values():
+        if not subtitle.get("filepath"):
+            continue
+        path = Path(subtitle["filepath"]).resolve()
+        backup = snapshot / "original-captions" / path.relative_to(root)
+        if path.suffix.lower() not in (".vtt", ".srt"):
+            raise ValueError("Selected clip requires a WebVTT or SRT subtitle track")
+        backup.parent.mkdir(parents=True, exist_ok=True)
+        if not backup.exists():
+            retain_file(path, backup)
+        text = backup.read_text(encoding="utf-8-sig")
+        adjusted = clip_subtitles(text, round(start * 1000), round(end * 1000))
+        with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, encoding="utf-8", delete=False) as tmp:
+            tmp.write(adjusted)
+        os.replace(tmp.name, path)
+
+
 def postprocess_worker(engine, directory, args):
     sys.path.insert(0, engine)
     import yt_dlp
@@ -113,6 +167,7 @@ def postprocess_worker(engine, directory, args):
     def local_post(ydl, filename, info, files_to_move=None):
         if "--download-sections" in args:
             clip_chapters(info)
+            align_clip_captions(info, root, snapshot)
         files = [str(p.relative_to(root)) for p in root.rglob("*") if p.is_file() and not p.is_symlink()]
         state = {"filename": filename, "info": clean(info), "move": files_to_move or {},
                  "processors": [type(pp).__name__[:-2] for pp in info.get("__postprocessors", [])],

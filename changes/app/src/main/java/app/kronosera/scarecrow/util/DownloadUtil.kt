@@ -240,6 +240,7 @@ object DownloadUtil {
                 applyFormatSorter(this, toFormatSorter())
             }
             if (downloadSubtitle) {
+                if (videoClips.isNotEmpty()) addOption("--sub-format", "vtt/srt")
                 if (autoSubtitle) {
                     addOption("--write-auto-subs")
                     if (!autoTranslatedSubtitles) {

@@ -10,10 +10,19 @@ if [[ ! -e "$keyfile" ]]; then
     -keyalg RSA -keysize 4096 -validity 36500 -dname "CN=Scarecrow Release,O=KRONOSERA"
 fi
 echo "Keep an encrypted offline backup of $keyfile and its password before signing."
-read -r -s -p 'Keystore password (only used locally and for the selected GitHub secrets): ' SC_STORE_PASS
+if ! IFS= read -r -s -p 'Enter the existing keystore password (typing stays hidden): ' SC_STORE_PASS </dev/tty; then
+  printf '\nPassword entry interrupted. Your keystore is unchanged.\n' >&2
+  exit 1
+fi
 echo
 export SC_STORE_PASS
-cert=$(keytool -exportcert -alias "$alias_name" -keystore "$keyfile" -storepass:env SC_STORE_PASS | sha256sum | cut -d' ' -f1)
+certfile=$(mktemp)
+trap 'rm -f "$certfile"; unset SC_STORE_PASS' EXIT
+if ! keytool -exportcert -alias "$alias_name" -keystore "$keyfile" -storepass:env SC_STORE_PASS -file "$certfile"; then
+  echo 'Unable to unlock the existing key. Retry with the password used when you created it.' >&2
+  exit 1
+fi
+cert=$(sha256sum "$certfile" | cut -d' ' -f1)
 echo "Release certificate SHA-256 $cert"
 [[ ${1:-} == --configure-github ]] || exit 0
 repo=KRONOSERA/CronosFetch
@@ -34,3 +43,4 @@ printf '%s' "$SC_STORE_PASS" | gh secret set SC_STORE_PASS --env scarecrow-relea
 printf '%s' "$alias_name" | gh variable set SC_KEY_ALIAS --env scarecrow-release --repo "$repo"
 printf '%s' "$cert" | gh variable set SC_CERT_SHA256 --env scarecrow-release --repo "$repo"
 unset SC_STORE_PASS
+echo "Signing configured for KRONOSERA/CronosFetch."
