@@ -1,0 +1,46 @@
+name: Publish verified Scarecrow 0.5.0
+on:
+  push:
+    branches: [release/scarecrow-0.5.0]
+    paths: [.github/workflows/publish-0.5.0.yml]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: KRONOSERA/CronosFetch
+      SOURCE_SHA: 6b7fb37debd00c9a44378780c8e2518dda69b420
+      RUN_ID: '47512908807'
+      ARTIFACT_ID: '16394105083'
+      EXPECTED_CERT: 11dbfbe02f740edc89734833ee04bc51fa04893317be101afe75663716dde2a3
+    steps:
+      - name: Verify the tested build and its signed assets
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/actions/runs/$RUN_ID" | jq -e --arg sha "$SOURCE_SHA" '.head_sha == $sha and .conclusion == "success"'
+          gh api "repos/$GH_REPO/actions/artifacts/$ARTIFACT_ID/zip" > release.zip
+          echo '9ec4b8649160422eb0c626a4bbc01a0fa6a16a899f6e73d1b1aa8a6d59aba996  release.zip' | sha256sum -c -
+          unzip -q release.zip -d release
+          cd release
+          sha256sum -c Scarecrow-arm64.apk.sha256
+          sha256sum -c Scarecrow-source.zip.sha256
+          actual=$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs Scarecrow-arm64.apk | awk '/Signer #1 certificate SHA-256 digest:/ {print $NF}')
+          test "$actual" = "$EXPECTED_CERT"
+          test "$(cat SIGNER-SHA256.txt)" = "$EXPECTED_CERT"
+      - name: Publish the stable ARM64 installer and corresponding source
+        working-directory: release
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
+          Download **Scarecrow-arm64.apk** on your ARM64 Android device.
+
+          This release adds audio track and subtitle selection, chapter or custom clip downloads, and podcast playlist subscriptions with Wi-Fi and retention settings. It also updates the download interface and About page.
+
+          This is the first stable build signed with KRONOSERA's permanent release key. Earlier preview and debug builds may be installed alongside it. Future stable builds can update this installation in place.
+
+          ARM64 packaging, JVM tests and Android 16 emulator checks passed. The matching source archive, SHA-256 checksums and signing certificate fingerprint are attached.
+          NOTES
+          gh release create v0.5.0 --repo "$GH_REPO" --target "$SOURCE_SHA" --latest --title "Scarecrow 0.5.0" --notes-file "$RUNNER_TEMP/notes.md" Scarecrow-arm64.apk Scarecrow-arm64.apk.sha256 Scarecrow-source.zip Scarecrow-source.zip.sha256 SIGNER-SHA256.txt
